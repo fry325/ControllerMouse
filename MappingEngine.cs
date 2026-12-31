@@ -35,6 +35,7 @@ internal sealed class MappingEngine
 
     private readonly bool[] _down = new bool[4];
     private bool _escDown;
+    private bool _enterDown;
     private bool _voiceDown;
 
     // Task switcher (hold button -> Alt+Tab, face buttons -> arrow keys).
@@ -107,7 +108,22 @@ internal sealed class MappingEngine
         UpdateClick(in pad, _map.BackButton, MouseAction.Back);
         UpdateClick(in pad, _map.ForwardButton, MouseAction.Forward);
         UpdateEsc(in pad);
+        UpdateEnter(in pad);
         UpdateVoiceInput(in pad);
+    }
+
+    private void UpdateEnter(in XInputGamepad pad)
+    {
+        bool pressed = IsPressed(in pad, _map.EnterButton);
+        if (pressed == _enterDown)
+        {
+            return;
+        }
+        _enterDown = pressed;
+        if (pressed)
+        {
+            MouseInput.TapKey(MouseInput.VK_RETURN);
+        }
     }
 
     private void UpdateVoiceInput(in XInputGamepad pad)
@@ -151,6 +167,7 @@ internal sealed class MappingEngine
         _swDir = SwitchDir.None;
         _swFired = false;
         _escDown = false;
+        _enterDown = false;
         _voiceDown = false;
 
         for (int i = 0; i < _down.Length; i++)

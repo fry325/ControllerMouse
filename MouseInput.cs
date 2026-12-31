@@ -33,6 +33,7 @@ internal static class MouseInput
     public const ushort VK_TAB = 0x09;
     public const ushort VK_ESCAPE = 0x1B;
     public const ushort VK_RETURN = 0x0D;
+    public const ushort VK_BACK = 0x08;
     public const ushort VK_LWIN = 0x5B; // left Windows key
     public const ushort VK_H = 0x48;
     public const ushort VK_LEFT = 0x25;

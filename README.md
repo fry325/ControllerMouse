@@ -18,7 +18,7 @@
 | 长按左肩键 L1/LB (0.5 秒) | 打开 Alt+Tab 任务切换界面；按住期间右摇杆上下左右摆动 = 方向键（也可用 Y/A/X/B 当上下左右），每推一次走一格、回中才能再推；松开左肩键 = 确认切换。切换界面打开期间鼠标/滚轮/点击全部暂停 |
 | 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H），配合 DualSense 自带麦克风可语音代替键盘输入 |
 
-**两只手柄可以同时在用**：程序同时读取 XInput（Xbox 手柄）和 USB HID（DualSense），两个都在线时输入会合并（按钮取或、摇杆取偏转大的、扳机取大的），无需切换。DualSense 摇杆的原始量程换算时带了 1.2 倍补偿，让左右摇杆速度和 Xbox 手柄手感一致。
+**两只手柄可以同时在用**：程序同时读取 XInput（Xbox 手柄）和 USB HID（DualSense），两个都在线时输入会合并（按钮取或、摇杆取偏转大的、扳机取大的），无需切换。DualSense 摇杆的增益由 `DualSenseStickBoost` 配置（默认 `1.0`，与 Xbox 同量程；觉得慢可调到 `1.2`）。
 
 所有映射都可以在 `settings.json` 的 `Mapping` 里改（摇杆左右任选，鼠标键/键盘键可绑定任意扳机或按键）。
 
@@ -100,6 +100,7 @@
   "PollIntervalMs": 4,
   "ControllerSlot": 0,
   "EnableDualSense": true,
+  "DualSenseStickBoost": 1.0,
   "DebugLog": false
 }
 ```
@@ -146,6 +147,7 @@
 | `PollIntervalMs` | `4` | 手柄轮询间隔（毫秒） |
 | `ControllerSlot` | `0` | 读取的 XInput 槽位（0–3） |
 | `EnableDualSense` | `true` | 是否同时读取 USB 连接的 DualSense 手柄 |
+| `DualSenseStickBoost` | `1.0` | DualSense 摇杆增益（0.5–3.0）：`1.0` 不加速，与 Xbox 同量程；`1.2` 等更大的值让光标/滚轮更早到全速 |
 | `DebugLog` | `false` | 为 `true` 时在 exe 旁写 debug.log 诊断日志 |
 
 ## 从源码构建
@@ -185,4 +187,4 @@ probe/                   开发期诊断工具（对比 XInput / Windows.Gaming.
 - **静止时光标自己飘 / 滚轮自己动**：调高 `Deadzone`（例如 `0.2`）。
 - **慢推滚轮在某些老程序里没反应**：部分旧式 Win32 控件只认整格（120 单位）的滚轮事件。可以反馈，后续可加兼容开关。
 - **在管理员窗口里不生效**：以管理员身份运行本程序。
-- **DualSense 摇杆速度想再调**：源码里 `DualSenseReader.cs` 的 `StickBoost`（默认 1.2）控制 DualSense 摇杆的增益。
+- **DualSense 摇杆速度想再调**：改 `settings.json` 的 `DualSenseStickBoost`（默认 `1.0` 不加速，`1.2` 更快）。

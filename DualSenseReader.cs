@@ -23,6 +23,7 @@ internal sealed class DualSenseReader
     private static readonly Guid HidInterfaceGuid = new("4d1e55b2-f16f-11cf-88cb-001111000030");
 
     private readonly Thread _thread;
+    private readonly double _stickBoost;
     private readonly object _sync = new();
     private XInputGamepad _latest;
     private volatile bool _connected;
@@ -31,8 +32,9 @@ internal sealed class DualSenseReader
 
     public bool Connected => _connected;
 
-    public DualSenseReader()
+    public DualSenseReader(double stickBoost)
     {
+        _stickBoost = stickBoost;
         _thread = new Thread(Loop) { IsBackground = true, Name = "DualSenseReader" };
         _thread.Start();
     }
@@ -188,13 +190,13 @@ internal sealed class DualSenseReader
         }
     }
 
-    // DualSense sticks feel slower than Xbox ones at the same physical deflection, so scale
-    // the 0..255 axis up by 20% (values saturate at the XInput limit, making full speed easier to reach).
-    private const double StickBoost = 1.2;
+    // DualSense stick axes are 0..255 (center 128). A gain above 1.0 makes the stick reach
+    // full speed earlier (values saturate at the XInput limit); 1.0 matches the Xbox range.
+    private const double AxisUnit = 258;
 
-    private static short ScaleX(byte v) => (short)Math.Clamp((v - 128) * 258 * StickBoost, -32768, 32767);
+    private short ScaleX(byte v) => (short)Math.Clamp((v - 128) * AxisUnit * _stickBoost, -32768, 32767);
 
-    private static short ScaleY(byte v) => (short)Math.Clamp((128 - v) * 258 * StickBoost, -32768, 32767);
+    private short ScaleY(byte v) => (short)Math.Clamp((128 - v) * AxisUnit * _stickBoost, -32768, 32767);
 
     private static string? FindDevicePath()
     {

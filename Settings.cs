@@ -135,6 +135,12 @@ public sealed class Settings
     /// <summary>When true, also reads a Sony DualSense (PS5) controller over USB HID.</summary>
     public bool EnableDualSense { get; set; } = true;
 
+    /// <summary>
+    /// Stick gain applied to the DualSense: 1.0 = same range as an Xbox controller,
+    /// higher (e.g. 1.2) makes cursor/scroll reach full speed earlier.
+    /// </summary>
+    public double DualSenseStickBoost { get; set; } = 1.0;
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -220,6 +226,7 @@ public sealed class Settings
         TaskSwitcherStickThreshold = Math.Clamp(TaskSwitcherStickThreshold, 0.2, 0.95);
         BackspaceRepeatDelayMs = Math.Clamp(BackspaceRepeatDelayMs, 100, 3000);
         BackspaceRepeatMs = Math.Clamp(BackspaceRepeatMs, 20, 500);
+        DualSenseStickBoost = Math.Clamp(DualSenseStickBoost, 0.5, 3.0);
 
         Deadzone = Math.Clamp(Deadzone, 0.0, 0.9);
         CurveExponent = Math.Clamp(CurveExponent, 1.0, 4.0);

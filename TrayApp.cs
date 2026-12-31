@@ -29,7 +29,7 @@ internal sealed class TrayApp : ApplicationContext
         _engine = new MappingEngine(_settings);
         if (_settings.EnableDualSense)
         {
-            _dualSense = new DualSenseReader();
+            _dualSense = new DualSenseReader(_settings.DualSenseStickBoost);
         }
 
         _pauseItem = new ToolStripMenuItem("暂停映射", null, (_, _) => TogglePause());

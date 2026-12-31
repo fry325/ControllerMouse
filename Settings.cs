@@ -68,6 +68,9 @@ public sealed class MappingSettings
     /// <summary>Input that acts as the keyboard Backspace key ("None" disables).</summary>
     public ClickSource BackspaceButton { get; set; } = ClickSource.Start;
 
+    /// <summary>Input that sends Ctrl+Tab to switch to the next tab ("None" disables).</summary>
+    public ClickSource NextTabButton { get; set; } = ClickSource.RightShoulder;
+
     // Face-button layout mirrors the keyboard arrow keys: Y=up, A=down, X=left, B=right.
     // Used only while the task switcher (Alt+Tab) is open.
     public ClickSource TaskSwitcherUp { get; set; } = ClickSource.Y;
@@ -200,6 +203,7 @@ public sealed class Settings
         if (!Enum.IsDefined(Mapping.EscButton)) Mapping.EscButton = ClickSource.Back;
         if (!Enum.IsDefined(Mapping.EnterButton)) Mapping.EnterButton = ClickSource.Y;
         if (!Enum.IsDefined(Mapping.BackspaceButton)) Mapping.BackspaceButton = ClickSource.Start;
+        if (!Enum.IsDefined(Mapping.NextTabButton)) Mapping.NextTabButton = ClickSource.RightShoulder;
         if (!Enum.IsDefined(Mapping.TaskSwitcherUp)) Mapping.TaskSwitcherUp = ClickSource.Y;
         if (!Enum.IsDefined(Mapping.TaskSwitcherDown)) Mapping.TaskSwitcherDown = ClickSource.A;
         if (!Enum.IsDefined(Mapping.TaskSwitcherLeft)) Mapping.TaskSwitcherLeft = ClickSource.X;

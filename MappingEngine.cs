@@ -37,11 +37,13 @@ internal sealed class MappingEngine
     private bool _escDown;
     private bool _enterDown;
     private bool _backspaceDown;
+    private bool _nextTabDown;
     private bool _voiceDown;
 
     // Task switcher (hold button -> Alt+Tab, face buttons -> arrow keys).
     private bool _switcherActive;
     private double _switcherHoldTime;
+    private long _lastQuickTapMs;
     private bool _swHeldPrev;
     private readonly bool[] _swButtons = new bool[5]; // indexed by (int)SwitchDir
     private SwitchDir _swDir = SwitchDir.None;
@@ -89,7 +91,19 @@ internal sealed class MappingEngine
         }
         else
         {
-            _switcherHoldTime = 0;
+            if (_switcherHoldTime > 0)
+            {
+                // Short tap (released before the long-press threshold): quick Alt+Tab,
+                // i.e. jump straight to the previously used window like tapping Alt+Tab.
+                long nowMs = Environment.TickCount64;
+                if (_switcherHoldTime >= 0.04 && nowMs - _lastQuickTapMs >= 250)
+                {
+                    _lastQuickTapMs = nowMs;
+                    DebugLog.Write($"task switcher quick Alt+Tab (held {_switcherHoldTime:F2}s)");
+                    MouseInput.TapAltTab();
+                }
+                _switcherHoldTime = 0;
+            }
         }
 
         if (_map.CursorStick == StickMapping.Left)
@@ -111,7 +125,22 @@ internal sealed class MappingEngine
         UpdateEsc(in pad);
         UpdateEnter(in pad);
         UpdateBackspace(in pad);
+        UpdateNextTab(in pad);
         UpdateVoiceInput(in pad);
+    }
+
+    private void UpdateNextTab(in XInputGamepad pad)
+    {
+        bool pressed = IsPressed(in pad, _map.NextTabButton);
+        if (pressed == _nextTabDown)
+        {
+            return;
+        }
+        _nextTabDown = pressed;
+        if (pressed)
+        {
+            MouseInput.TapNextTab();
+        }
     }
 
     private void UpdateBackspace(in XInputGamepad pad)
@@ -185,6 +214,7 @@ internal sealed class MappingEngine
         _escDown = false;
         _enterDown = false;
         _backspaceDown = false;
+        _nextTabDown = false;
         _voiceDown = false;
 
         for (int i = 0; i < _down.Length; i++)
@@ -220,6 +250,7 @@ internal sealed class MappingEngine
         MouseInput.TapKey(MouseInput.VK_TAB);
 
         _switcherActive = true;
+        _switcherHoldTime = 0;
         Array.Clear(_swButtons);
         _swDir = SwitchDir.None;
         _swFired = false;

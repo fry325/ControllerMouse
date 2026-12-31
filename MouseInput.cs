@@ -37,6 +37,8 @@ internal static class MouseInput
     public const ushort VK_LWIN = 0x5B; // left Windows key
     public const ushort VK_H = 0x48;
     public const ushort VK_CONTROL = 0x11;
+    public const ushort VK_C = 0x43;
+    public const ushort VK_V = 0x56;
     public const ushort VK_LEFT = 0x25;
     public const ushort VK_UP = 0x26;
     public const ushort VK_RIGHT = 0x27;
@@ -171,5 +173,21 @@ internal static class MouseInput
         KeyDown(VK_LMENU);
         TapKey(VK_TAB);
         KeyUp(VK_LMENU);
+    }
+
+    /// <summary>Sends Ctrl+C (copy).</summary>
+    public static void TapCopy()
+    {
+        KeyDown(VK_CONTROL);
+        TapKey(VK_C);
+        KeyUp(VK_CONTROL);
+    }
+
+    /// <summary>Sends Ctrl+V (paste).</summary>
+    public static void TapPaste()
+    {
+        KeyDown(VK_CONTROL);
+        TapKey(VK_V);
+        KeyUp(VK_CONTROL);
     }
 }

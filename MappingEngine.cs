@@ -40,6 +40,8 @@ internal sealed class MappingEngine
     private double _backspaceHold;
     private double _backspaceNextRepeat;
     private bool _nextTabDown;
+    private bool _copyDown;
+    private bool _pasteDown;
     private bool _voiceDown;
 
     // Task switcher (hold button -> Alt+Tab, face buttons -> arrow keys).
@@ -128,7 +130,31 @@ internal sealed class MappingEngine
         UpdateEnter(in pad);
         UpdateBackspace(in pad, dtSeconds);
         UpdateNextTab(in pad);
+        UpdateCopyPaste(in pad);
         UpdateVoiceInput(in pad);
+    }
+
+    private void UpdateCopyPaste(in XInputGamepad pad)
+    {
+        bool copy = IsPressed(in pad, _map.CopyButton);
+        if (copy != _copyDown)
+        {
+            _copyDown = copy;
+            if (copy)
+            {
+                MouseInput.TapCopy();
+            }
+        }
+
+        bool paste = IsPressed(in pad, _map.PasteButton);
+        if (paste != _pasteDown)
+        {
+            _pasteDown = paste;
+            if (paste)
+            {
+                MouseInput.TapPaste();
+            }
+        }
     }
 
     private void UpdateNextTab(in XInputGamepad pad)
@@ -233,6 +259,8 @@ internal sealed class MappingEngine
         _backspaceHold = 0;
         _backspaceNextRepeat = 0;
         _nextTabDown = false;
+        _copyDown = false;
+        _pasteDown = false;
         _voiceDown = false;
 
         for (int i = 0; i < _down.Length; i++)

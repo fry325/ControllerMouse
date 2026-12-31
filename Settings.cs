@@ -71,6 +71,12 @@ public sealed class MappingSettings
     /// <summary>Input that sends Ctrl+Tab to switch to the next tab ("None" disables).</summary>
     public ClickSource NextTabButton { get; set; } = ClickSource.RightShoulder;
 
+    /// <summary>Input that sends Ctrl+C (copy) ("None" disables).</summary>
+    public ClickSource CopyButton { get; set; } = ClickSource.LeftThumb;
+
+    /// <summary>Input that sends Ctrl+V (paste) ("None" disables).</summary>
+    public ClickSource PasteButton { get; set; } = ClickSource.RightThumb;
+
     // Face-button layout mirrors the keyboard arrow keys: Y=up, A=down, X=left, B=right.
     // Used only while the task switcher (Alt+Tab) is open.
     public ClickSource TaskSwitcherUp { get; set; } = ClickSource.Y;
@@ -216,6 +222,8 @@ public sealed class Settings
         if (!Enum.IsDefined(Mapping.EnterButton)) Mapping.EnterButton = ClickSource.Y;
         if (!Enum.IsDefined(Mapping.BackspaceButton)) Mapping.BackspaceButton = ClickSource.Start;
         if (!Enum.IsDefined(Mapping.NextTabButton)) Mapping.NextTabButton = ClickSource.RightShoulder;
+        if (!Enum.IsDefined(Mapping.CopyButton)) Mapping.CopyButton = ClickSource.LeftThumb;
+        if (!Enum.IsDefined(Mapping.PasteButton)) Mapping.PasteButton = ClickSource.RightThumb;
         if (!Enum.IsDefined(Mapping.TaskSwitcherUp)) Mapping.TaskSwitcherUp = ClickSource.Y;
         if (!Enum.IsDefined(Mapping.TaskSwitcherDown)) Mapping.TaskSwitcherDown = ClickSource.A;
         if (!Enum.IsDefined(Mapping.TaskSwitcherLeft)) Mapping.TaskSwitcherLeft = ClickSource.X;

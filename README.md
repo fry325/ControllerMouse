@@ -14,6 +14,8 @@
 | Y / △ | 键盘 Enter 键（发消息发送等） |
 | Menu (☰) / Options (≡) | 键盘 Backspace 退格键（短按删一个字；按住不放连续快速删除） |
 | 右肩键 R1/RB | Ctrl+Tab（切换到下一个标签页） |
+| 按下左摇杆 L3 / LS | Ctrl+C（复制） |
+| 按下右摇杆 R3 / RS | Ctrl+V（粘贴） |
 | 点按左肩键 L1/LB（短按） | 快速 Alt+Tab：直接切到上一个窗口 |
 | 长按左肩键 L1/LB (0.5 秒) | 打开 Alt+Tab 任务切换界面；按住期间右摇杆上下左右摆动 = 方向键（也可用 Y/A/X/B 当上下左右），每推一次走一格、回中才能再推；松开左肩键 = 确认切换。切换界面打开期间鼠标/滚轮/点击全部暂停 |
 | 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H），配合 DualSense 自带麦克风可语音代替键盘输入 |
@@ -79,6 +81,8 @@
     "EnterButton": "Y",
     "BackspaceButton": "Start",
     "NextTabButton": "RightShoulder",
+    "CopyButton": "LeftThumb",
+    "PasteButton": "RightThumb",
     "TaskSwitcherUp": "Y",
     "TaskSwitcherDown": "A",
     "TaskSwitcherLeft": "X",
@@ -120,6 +124,8 @@
 | `EnterButton` | `"Y"` | 该输入作为键盘 Enter 键（`"Y"` 即 Xbox 的 Y / DualSense 的 △，切换面板中仍作为方向上键），`"None"` 禁用 |
 | `BackspaceButton` | `"Start"` | 该输入作为键盘 Backspace 键（`"Start"` 即 DualSense 的 Options ≡ / Xbox 的 Menu 键）；短按删一个，按住连续删除，`"None"` 禁用 |
 | `NextTabButton` | `"RightShoulder"` | 该输入发送 Ctrl+Tab 切换到下一个标签页（`"RightShoulder"` 即 R1/RB），`"None"` 禁用 |
+| `CopyButton` | `"LeftThumb"` | 该输入发送 Ctrl+C 复制（`"LeftThumb"` 即按下左摇杆 L3），`"None"` 禁用 |
+| `PasteButton` | `"RightThumb"` | 该输入发送 Ctrl+V 粘贴（`"RightThumb"` 即按下右摇杆 R3），`"None"` 禁用 |
 | `TaskSwitcherUp` | `"Y"` | 切换界面中：方向上键（与右摇杆同时可用，可设 `"None"` 只用摇杆） |
 | `TaskSwitcherDown` | `"A"` | 切换界面中：方向下键 |
 | `TaskSwitcherLeft` | `"X"` | 切换界面中：方向左键 |

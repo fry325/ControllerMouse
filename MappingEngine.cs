@@ -32,6 +32,12 @@ internal sealed class MappingEngine
         _map = settings.Mapping;
     }
 
+    private double CursorSensitivity =>
+        _map.CursorStick == StickMapping.Left ? _settings.LeftStickSensitivity : _settings.RightStickSensitivity;
+
+    private double ScrollSensitivity =>
+        _map.ScrollStick == StickMapping.Left ? _settings.LeftStickSensitivity : _settings.RightStickSensitivity;
+
     public void Update(in XInputGamepad pad, double dtSeconds)
     {
         if (_map.CursorStick == StickMapping.Left)
@@ -90,8 +96,9 @@ internal sealed class MappingEngine
         double dirY = ny / r;
 
         // XInput Y is positive up; screen Y is positive down.
-        double vx = dirX * magnitude * _settings.MaxCursorSpeedPxPerSec;
-        double vy = -dirY * magnitude * _settings.MaxCursorSpeedPxPerSec;
+        double speed = _settings.MaxCursorSpeedPxPerSec * CursorSensitivity;
+        double vx = dirX * magnitude * speed;
+        double vy = -dirY * magnitude * speed;
 
         _moveAccX += vx * dt;
         _moveAccY += vy * dt;
@@ -125,7 +132,7 @@ internal sealed class MappingEngine
         // Accumulate in raw wheel units (WHEEL_DELTA = 120 per notch) and emit
         // partial deltas every tick; modern apps scroll smoothly by them instead
         // of jumping a whole notch at a time, which makes slow scrolling jerky.
-        double unitsPerSec = Math.Sign(ny) * magnitude * _settings.MaxScrollNotchesPerSec * MouseInput.WHEEL_DELTA;
+        double unitsPerSec = Math.Sign(ny) * magnitude * _settings.MaxScrollNotchesPerSec * ScrollSensitivity * MouseInput.WHEEL_DELTA;
         _scrollAcc += unitsPerSec * dt;
 
         int delta = (int)_scrollAcc;

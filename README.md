@@ -57,6 +57,8 @@
   "Deadzone": 0.15,
   "CurveExponent": 1.8,
   "MaxCursorSpeedPxPerSec": 1200,
+  "LeftStickSensitivity": 1.6,
+  "RightStickSensitivity": 1.6,
   "TriggerPressThreshold": 128,
   "TriggerReleaseThreshold": 90,
   "MaxScrollNotchesPerSec": 12,
@@ -84,10 +86,12 @@
 | --- | --- | --- |
 | `Deadzone` | `0.15` | 摇杆径向死区（0–1，按满量程归一化）。手柄静止漂移较大时调高，比如 `0.2` |
 | `CurveExponent` | `1.8` | 响应曲线指数，1 为线性，越大越容易微调（慢推更慢、推到底才快） |
-| `MaxCursorSpeedPxPerSec` | `1200` | 右摇杆推到底时的光标速度（像素/秒） |
+| `MaxCursorSpeedPxPerSec` | `1200` | 光标摇杆推到底时的基准光标速度（像素/秒），实际速度 = 该值 × 对应摇杆的灵敏度 |
+| `LeftStickSensitivity` | `1.6` | 左摇杆灵敏度倍率（作用于它当前负责的功能：光标或滚轮） |
+| `RightStickSensitivity` | `1.6` | 右摇杆灵敏度倍率（作用于它当前负责的功能：光标或滚轮） |
 | `TriggerPressThreshold` | `128` | 扳机值（0–255）达到多少时按下鼠标键 |
 | `TriggerReleaseThreshold` | `90` | 扳机值回落到多少时松开鼠标键（应小于等于按下阈值） |
-| `MaxScrollNotchesPerSec` | `12` | 左摇杆推到底时每秒滚动多少格（1 格 = 滚轮 120 单位） |
+| `MaxScrollNotchesPerSec` | `12` | 滚轮摇杆推到底时的基准滚动速度（格/秒，1 格 = 滚轮 120 单位），实际速度 = 该值 × 对应摇杆的灵敏度 |
 | `PollIntervalMs` | `4` | 手柄轮询间隔（毫秒） |
 | `ControllerSlot` | `0` | 读取的 XInput 槽位（0–3） |
 

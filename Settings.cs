@@ -63,8 +63,14 @@ public sealed class Settings
     /// <summary>Response curve exponent for stick deflection (1 = linear, higher = finer control near center).</summary>
     public double CurveExponent { get; set; } = 1.8;
 
-    /// <summary>Cursor speed at full cursor-stick deflection, in pixels per second.</summary>
+    /// <summary>Cursor speed at full cursor-stick deflection, in pixels per second (before stick sensitivity).</summary>
     public double MaxCursorSpeedPxPerSec { get; set; } = 1200;
+
+    /// <summary>Sensitivity multiplier for the physical left stick's action (cursor or scroll speed).</summary>
+    public double LeftStickSensitivity { get; set; } = 1.6;
+
+    /// <summary>Sensitivity multiplier for the physical right stick's action (scroll or cursor speed).</summary>
+    public double RightStickSensitivity { get; set; } = 1.6;
 
     /// <summary>Trigger value (0..255) at which the mouse button is pressed.</summary>
     public int TriggerPressThreshold { get; set; } = 128;
@@ -155,6 +161,8 @@ public sealed class Settings
         Deadzone = Math.Clamp(Deadzone, 0.0, 0.9);
         CurveExponent = Math.Clamp(CurveExponent, 1.0, 4.0);
         MaxCursorSpeedPxPerSec = Math.Clamp(MaxCursorSpeedPxPerSec, 50, 20000);
+        LeftStickSensitivity = Math.Clamp(LeftStickSensitivity, 0.1, 10.0);
+        RightStickSensitivity = Math.Clamp(RightStickSensitivity, 0.1, 10.0);
         TriggerPressThreshold = Math.Clamp(TriggerPressThreshold, 1, 255);
         TriggerReleaseThreshold = Math.Clamp(TriggerReleaseThreshold, 0, TriggerPressThreshold);
         MaxScrollNotchesPerSec = Math.Clamp(MaxScrollNotchesPerSec, 0.5, 100);

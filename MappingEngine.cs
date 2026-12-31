@@ -37,6 +37,8 @@ internal sealed class MappingEngine
     private bool _escDown;
     private bool _enterDown;
     private bool _backspaceDown;
+    private double _backspaceHold;
+    private double _backspaceNextRepeat;
     private bool _nextTabDown;
     private bool _voiceDown;
 
@@ -124,7 +126,7 @@ internal sealed class MappingEngine
         UpdateClick(in pad, _map.ForwardButton, MouseAction.Forward);
         UpdateEsc(in pad);
         UpdateEnter(in pad);
-        UpdateBackspace(in pad);
+        UpdateBackspace(in pad, dtSeconds);
         UpdateNextTab(in pad);
         UpdateVoiceInput(in pad);
     }
@@ -143,17 +145,31 @@ internal sealed class MappingEngine
         }
     }
 
-    private void UpdateBackspace(in XInputGamepad pad)
+    private void UpdateBackspace(in XInputGamepad pad, double dt)
     {
         bool pressed = IsPressed(in pad, _map.BackspaceButton);
-        if (pressed == _backspaceDown)
+        if (!pressed)
         {
+            _backspaceDown = false;
             return;
         }
-        _backspaceDown = pressed;
-        if (pressed)
+
+        if (!_backspaceDown)
+        {
+            // Short press: one Backspace, like tapping the key.
+            _backspaceDown = true;
+            _backspaceHold = 0;
+            _backspaceNextRepeat = _settings.BackspaceRepeatDelayMs / 1000.0;
+            MouseInput.TapKey(MouseInput.VK_BACK);
+            return;
+        }
+
+        // Hold: keep sending Backspace repeats, like holding the key down.
+        _backspaceHold += dt;
+        if (_backspaceHold >= _backspaceNextRepeat)
         {
             MouseInput.TapKey(MouseInput.VK_BACK);
+            _backspaceNextRepeat += _settings.BackspaceRepeatMs / 1000.0;
         }
     }
 
@@ -214,6 +230,8 @@ internal sealed class MappingEngine
         _escDown = false;
         _enterDown = false;
         _backspaceDown = false;
+        _backspaceHold = 0;
+        _backspaceNextRepeat = 0;
         _nextTabDown = false;
         _voiceDown = false;
 

@@ -117,6 +117,12 @@ public sealed class Settings
     /// <summary>Right-stick deflection (0..1) needed to move the selection in the task switcher.</summary>
     public double TaskSwitcherStickThreshold { get; set; } = 0.5;
 
+    /// <summary>Hold time in milliseconds before Backspace starts auto-repeating.</summary>
+    public int BackspaceRepeatDelayMs { get; set; } = 400;
+
+    /// <summary>Interval in milliseconds between Backspace repeats while the button is held.</summary>
+    public int BackspaceRepeatMs { get; set; } = 50;
+
     /// <summary>Gamepad polling interval in milliseconds.</summary>
     public int PollIntervalMs { get; set; } = 4;
 
@@ -212,6 +218,8 @@ public sealed class Settings
 
         TaskSwitcherLongPressMs = Math.Clamp(TaskSwitcherLongPressMs, 100, 3000);
         TaskSwitcherStickThreshold = Math.Clamp(TaskSwitcherStickThreshold, 0.2, 0.95);
+        BackspaceRepeatDelayMs = Math.Clamp(BackspaceRepeatDelayMs, 100, 3000);
+        BackspaceRepeatMs = Math.Clamp(BackspaceRepeatMs, 20, 500);
 
         Deadzone = Math.Clamp(Deadzone, 0.0, 0.9);
         CurveExponent = Math.Clamp(CurveExponent, 1.0, 4.0);

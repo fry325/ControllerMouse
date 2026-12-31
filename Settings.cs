@@ -28,6 +28,8 @@ public enum ClickSource
     DPadDown,
     DPadLeft,
     DPadRight,
+    Touchpad,
+    Mute,
 }
 
 /// <summary>Which gamepad input drives which mouse action.</summary>
@@ -66,6 +68,9 @@ public sealed class MappingSettings
     public ClickSource TaskSwitcherDown { get; set; } = ClickSource.A;
     public ClickSource TaskSwitcherLeft { get; set; } = ClickSource.X;
     public ClickSource TaskSwitcherRight { get; set; } = ClickSource.B;
+
+    /// <summary>Input that toggles Windows voice typing (Win+H): DualSense touchpad click by default ("None" disables).</summary>
+    public ClickSource VoiceInputButton { get; set; } = ClickSource.Touchpad;
 }
 
 public sealed class Settings
@@ -111,6 +116,9 @@ public sealed class Settings
 
     /// <summary>When true, writes a diagnostic log (debug.log next to the exe).</summary>
     public bool DebugLog { get; set; } = false;
+
+    /// <summary>When true, also reads a Sony DualSense (PS5) controller over USB HID.</summary>
+    public bool EnableDualSense { get; set; } = true;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -188,6 +196,7 @@ public sealed class Settings
         if (!Enum.IsDefined(Mapping.TaskSwitcherDown)) Mapping.TaskSwitcherDown = ClickSource.A;
         if (!Enum.IsDefined(Mapping.TaskSwitcherLeft)) Mapping.TaskSwitcherLeft = ClickSource.X;
         if (!Enum.IsDefined(Mapping.TaskSwitcherRight)) Mapping.TaskSwitcherRight = ClickSource.B;
+        if (!Enum.IsDefined(Mapping.VoiceInputButton)) Mapping.VoiceInputButton = ClickSource.Touchpad;
 
         TaskSwitcherLongPressMs = Math.Clamp(TaskSwitcherLongPressMs, 100, 3000);
         TaskSwitcherStickThreshold = Math.Clamp(TaskSwitcherStickThreshold, 0.2, 0.95);

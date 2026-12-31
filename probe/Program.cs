@@ -12,6 +12,12 @@ if (mode == "hid")
     HidProbe.Run(secs);
     return;
 }
+if (mode == "ds")
+{
+    var secs = args.Length > 1 && int.TryParse(args[1], out var s4) ? s4 : 10;
+    HidProbe.Run(secs, HidProbe.DualSensePath, changedOnly: true);
+    return;
+}
 if (mode == "desc")
 {
     HidProbe.DumpCaps();
@@ -138,6 +144,12 @@ static class HidProbe
     const string HidPath =
         @"\\?\hid#{00001812-0000-1000-8000-00805f9b34fb}_dev_vid&02045e_pid&0b13_rev&0509_0c3526c74bfd#9&2d2ecdf0&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}";
 
+    public const string DualSensePath =
+        @"\\?\hid#vid_054c&pid_0ce6&mi_03#7&286b9bb6&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}";
+
+    private static bool _changedOnly;
+    private static byte[]? _lastReport;
+
     const uint GENERIC_READ = 0x80000000;
     const uint FILE_SHARE_RW = 0x3;
     const uint OPEN_EXISTING = 3;
@@ -253,10 +265,13 @@ static class HidProbe
         CloseHandle(h);
     }
 
-    public static void Run(int seconds)
+    public static void Run(int seconds, string? path = null, bool changedOnly = false)
     {
-        Console.WriteLine($"HID probe: opening {HidPath}");
-        var h = CreateFileW(HidPath, GENERIC_READ, FILE_SHARE_RW, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, IntPtr.Zero);
+        path ??= HidPath;
+        _changedOnly = changedOnly;
+        _lastReport = null;
+        Console.WriteLine($"HID probe: opening {path}");
+        var h = CreateFileW(path, GENERIC_READ, FILE_SHARE_RW, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, IntPtr.Zero);
         if (h == new IntPtr(-1))
         {
             Console.WriteLine($"CreateFile failed, err={Marshal.GetLastWin32Error()}");
@@ -325,6 +340,16 @@ static class HidProbe
     static void Dump(byte[] buf, uint n, ref int count)
     {
         count++;
+        if (_changedOnly)
+        {
+            var cur = new byte[n];
+            Array.Copy(buf, cur, n);
+            if (_lastReport != null && cur.AsSpan().SequenceEqual(_lastReport))
+            {
+                return;
+            }
+            _lastReport = cur;
+        }
         var hex = BitConverter.ToString(buf, 0, (int)Math.Min(n, 32));
         Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] report #{count} len={n}: {hex}");
     }

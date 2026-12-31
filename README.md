@@ -12,6 +12,9 @@
 | X 键 | 鼠标前进键（XButton2，浏览器前进） |
 | 视图键 (View/Back ⧉) | 键盘 Esc 键（全屏视频退出等） |
 | 长按左肩键 (LB/L1, 0.5 秒) | 打开 Alt+Tab 任务切换界面；按住期间右摇杆上下左右摆动 = 方向键（也可用 Y/A/X/B 当上下左右），每推一次走一格、回中才能再推；松开左肩键 = 确认切换。切换界面打开期间鼠标/滚轮/点击全部暂停 |
+| 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H），配合 DualSense 自带麦克风可语音代替键盘输入 |
+
+**同时支持 PS5 DualSense 手柄**：用 USB 线连接后，所有鼠标/键盘映射同样生效（左摇杆=光标、✕=左键、R2=右键、右摇杆=滚轮、○/□=后退/前进、Create 键=Esc、长按 L1+右摇杆=任务切换）；两只手柄同时在线时输入会合并，无需切换。DualSense 的麦克风会枚举为录音设备「耳机式麦克风 (DualSense Wireless Controller)」，在 Windows 设置里设为默认输入设备，触摸板按压即可开关 Win+H 语音键入。
 
 所有映射都可以在 `settings.json` 的 `Mapping` 里改（摇杆左右任选，鼠标键可绑定任意扳机或按键）。
 
@@ -60,7 +63,8 @@
     "TaskSwitcherUp": "Y",
     "TaskSwitcherDown": "A",
     "TaskSwitcherLeft": "X",
-    "TaskSwitcherRight": "B"
+    "TaskSwitcherRight": "B",
+    "VoiceInputButton": "Touchpad"
   },
   "Deadzone": 0.15,
   "CurveExponent": 1.8,
@@ -93,6 +97,7 @@
 | `TaskSwitcherDown` | `"A"` | 切换界面中：方向下键 |
 | `TaskSwitcherLeft` | `"X"` | 切换界面中：方向左键 |
 | `TaskSwitcherRight` | `"B"` | 切换界面中：方向右键 |
+| `VoiceInputButton` | `"Touchpad"` | 开关 Windows 语音键入（Win+H）的输入，默认 DualSense 触摸板按压；`"Mute"` 为静音键（注意它是硬件静音开关），`"None"` 禁用 |
 
 绑定到 `LeftTrigger` / `RightTrigger` 时按模拟量阈值触发（带回滞）；绑定到按键时按下即触发、松开即释放。
 
@@ -112,6 +117,8 @@
 | `TaskSwitcherStickThreshold` | `0.5` | 切换界面中右摇杆摆动多大算一次方向输入（0–1）；每次拨动一格，需回中（低于阈值一半）后才能再拨 |
 | `PollIntervalMs` | `4` | 手柄轮询间隔（毫秒） |
 | `ControllerSlot` | `0` | 读取的 XInput 槽位（0–3） |
+| `EnableDualSense` | `true` | 是否同时读取 USB 连接的 DualSense 手柄 |
+| `DebugLog` | `false` | 为 `true` 时在 exe 旁写 debug.log 诊断日志 |
 
 ## 从源码构建
 
@@ -135,7 +142,8 @@ dotnet publish -c Release -r win-x64 --self-contained true ^
 ControllerMouse.csproj   项目文件（根目录即项目目录）
 Program.cs               入口：单实例互斥 + 启动托盘应用
 TrayApp.cs               托盘图标、菜单、后台轮询线程、手柄连接状态
-MappingEngine.cs         核心映射逻辑：按 Mapping 配置把摇杆/按键/扳机转成鼠标事件
+MappingEngine.cs         核心映射逻辑：按 Mapping 配置把摇杆/按键/扳机转成鼠标/键盘事件
+DualSenseReader.cs       原始 HID 读取 PS5 DualSense（USB 报告 0x01），转成与 XInput 相同的状态结构
 MouseInput.cs            SendInput P/Invoke 封装
 XInputApi.cs             xinput1_4.dll P/Invoke 封装（XInputGetState）
 Settings.cs              settings.json 读写与取值校验

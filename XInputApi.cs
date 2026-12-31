@@ -47,4 +47,8 @@ internal static class XInputButtons
     public const ushort B = 0x2000;
     public const ushort X = 0x4000;
     public const ushort Y = 0x8000;
+
+    // Extra DualSense-only buttons mapped onto unused XInput bits.
+    public const ushort Touchpad = 0x0400;
+    public const ushort Mute = 0x0800;
 }

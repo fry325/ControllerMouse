@@ -32,6 +32,8 @@ internal static class MouseInput
     public const ushort VK_LMENU = 0xA4; // left Alt
     public const ushort VK_TAB = 0x09;
     public const ushort VK_ESCAPE = 0x1B;
+    public const ushort VK_LWIN = 0x5B; // left Windows key
+    public const ushort VK_H = 0x48;
     public const ushort VK_LEFT = 0x25;
     public const ushort VK_UP = 0x26;
     public const ushort VK_RIGHT = 0x27;
@@ -142,5 +144,13 @@ internal static class MouseInput
     {
         SendKey(vk, true, extended);
         SendKey(vk, false, extended);
+    }
+
+    /// <summary>Sends Win+H, which toggles Windows voice typing (speech-to-text).</summary>
+    public static void TapVoiceTyping()
+    {
+        KeyDown(VK_LWIN);
+        TapKey(VK_H);
+        KeyUp(VK_LWIN);
     }
 }

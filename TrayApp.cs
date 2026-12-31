@@ -10,6 +10,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _pauseItem;
     private readonly Thread _worker;
+    private readonly DualSenseReader? _dualSense;
 
     private volatile bool _paused;
     private volatile bool _connected;
@@ -26,6 +27,10 @@ internal sealed class TrayApp : ApplicationContext
         _settings = Settings.Load(Settings.DefaultPath);
         DebugLog.Enabled = _settings.DebugLog;
         _engine = new MappingEngine(_settings);
+        if (_settings.EnableDualSense)
+        {
+            _dualSense = new DualSenseReader();
+        }
 
         _pauseItem = new ToolStripMenuItem("暂停映射", null, (_, _) => TogglePause());
         var menu = new ContextMenuStrip();
@@ -62,6 +67,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         _running = false;
         _worker.Join(500);
+        _dualSense?.Dispose();
         _engine.Reset();
         _icon.Visible = false;
         _icon.Dispose();
@@ -89,7 +95,9 @@ internal sealed class TrayApp : ApplicationContext
 
                 var state = new XInputState();
                 uint result = XInputApi.XInputGetState(_settings.ControllerSlot, ref state);
-                bool connected = result == XInputApi.ErrorSuccess;
+                bool xboxConnected = result == XInputApi.ErrorSuccess;
+                bool dsConnected = _dualSense?.Connected ?? false;
+                bool connected = xboxConnected || dsConnected;
 
                 if (connected != _connected)
                 {
@@ -103,7 +111,21 @@ internal sealed class TrayApp : ApplicationContext
 
                 if (connected && !_paused)
                 {
-                    _engine.Update(in state.Gamepad, dt);
+                    XInputGamepad pad;
+                    if (xboxConnected && dsConnected)
+                    {
+                        pad = Merge(in state.Gamepad, _dualSense!.GetState());
+                    }
+                    else if (xboxConnected)
+                    {
+                        pad = state.Gamepad;
+                    }
+                    else
+                    {
+                        pad = _dualSense!.GetState();
+                    }
+
+                    _engine.Update(in pad, dt);
                 }
 
                 Thread.Sleep(_settings.PollIntervalMs);
@@ -113,6 +135,21 @@ internal sealed class TrayApp : ApplicationContext
         {
             timeEndPeriod(1);
         }
+    }
+
+    /// <summary>Combines two controllers so both Xbox and DualSense inputs work at the same time.</summary>
+    private static XInputGamepad Merge(in XInputGamepad a, in XInputGamepad b)
+    {
+        return new XInputGamepad
+        {
+            wButtons = (ushort)(a.wButtons | b.wButtons),
+            bLeftTrigger = Math.Max(a.bLeftTrigger, b.bLeftTrigger),
+            bRightTrigger = Math.Max(a.bRightTrigger, b.bRightTrigger),
+            sThumbLX = Math.Abs((int)b.sThumbLX) > Math.Abs((int)a.sThumbLX) ? b.sThumbLX : a.sThumbLX,
+            sThumbLY = Math.Abs((int)b.sThumbLY) > Math.Abs((int)a.sThumbLY) ? b.sThumbLY : a.sThumbLY,
+            sThumbRX = Math.Abs((int)b.sThumbRX) > Math.Abs((int)a.sThumbRX) ? b.sThumbRX : a.sThumbRX,
+            sThumbRY = Math.Abs((int)b.sThumbRY) > Math.Abs((int)a.sThumbRY) ? b.sThumbRY : a.sThumbRY,
+        };
     }
 
     private void UpdateTooltip()

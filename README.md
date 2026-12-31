@@ -1,51 +1,63 @@
 # ControllerMouse
 
-用 Xbox 手柄当鼠标用的 Windows 小工具。常驻系统托盘，把 XInput 手柄的输入映射成鼠标操作，默认映射：
+用手柄当鼠标 + 键盘用的 Windows 小工具。常驻系统托盘，支持 **Xbox 手柄（XInput）** 和 **PS5 DualSense 手柄（USB）**，把摇杆/按键/扳机映射成鼠标操作、键盘快捷键、Alt+Tab 任务切换和语音输入。默认映射：
 
-| 手柄输入 | 鼠标操作 |
+| 手柄输入（Xbox / DualSense） | 动作 |
 | --- | --- |
 | 左摇杆 | 移动光标（轻推慢移、推到底快移，带死区和响应曲线） |
-| A 键 | 鼠标左键 |
-| 右扳机 (RT) | 鼠标右键 |
+| A / ✕ | 鼠标左键 |
+| 右扳机 (RT / R2) | 鼠标右键 |
 | 右摇杆上下 | 滚轮滚动（平滑增量，不是一格一格跳） |
-| B 键 | 鼠标后退键（XButton1，浏览器后退） |
-| X 键 | 鼠标前进键（XButton2，浏览器前进） |
-| 视图键 (View/Back ⧉) / Create 键 | 键盘 Esc 键（全屏视频退出等） |
-| △ / Y 键 | 键盘 Enter 键（发消息发送等） |
-| Options 键 (≡) / Xbox Menu 键 | 键盘 Backspace 退格键 |
-| 长按左肩键 (LB/L1, 0.5 秒) | 打开 Alt+Tab 任务切换界面；按住期间右摇杆上下左右摆动 = 方向键（也可用 Y/A/X/B 当上下左右），每推一次走一格、回中才能再推；松开左肩键 = 确认切换。切换界面打开期间鼠标/滚轮/点击全部暂停 |
+| B / ○ | 鼠标后退键（XButton1，浏览器后退） |
+| X / □ | 鼠标前进键（XButton2，浏览器前进） |
+| 视图键 (⧉) / Create 键 | 键盘 Esc 键（全屏视频退出等） |
+| Y / △ | 键盘 Enter 键（发消息发送等） |
+| Menu (☰) / Options (≡) | 键盘 Backspace 退格键 |
+| 长按左肩键 L1/LB (0.5 秒) | 打开 Alt+Tab 任务切换界面；按住期间右摇杆上下左右摆动 = 方向键（也可用 Y/A/X/B 当上下左右），每推一次走一格、回中才能再推；松开左肩键 = 确认切换。切换界面打开期间鼠标/滚轮/点击全部暂停 |
 | 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H），配合 DualSense 自带麦克风可语音代替键盘输入 |
 
-**同时支持 PS5 DualSense 手柄**：用 USB 线连接后，所有鼠标/键盘映射同样生效（左摇杆=光标、✕=左键、R2=右键、右摇杆=滚轮、○/□=后退/前进、Create 键=Esc、长按 L1+右摇杆=任务切换）；两只手柄同时在线时输入会合并，无需切换。DualSense 的麦克风会枚举为录音设备「耳机式麦克风 (DualSense Wireless Controller)」，在 Windows 设置里设为默认输入设备，触摸板按压即可开关 Win+H 语音键入。
+**两只手柄可以同时在用**：程序同时读取 XInput（Xbox 手柄）和 USB HID（DualSense），两个都在线时输入会合并（按钮取或、摇杆取偏转大的、扳机取大的），无需切换。DualSense 摇杆的原始量程换算时带了 1.2 倍补偿，让左右摇杆速度和 Xbox 手柄手感一致。
 
-所有映射都可以在 `settings.json` 的 `Mapping` 里改（摇杆左右任选，鼠标键可绑定任意扳机或按键）。
+所有映射都可以在 `settings.json` 的 `Mapping` 里改（摇杆左右任选，鼠标键/键盘键可绑定任意扳机或按键）。
 
 ## 特性
 
 - 单文件 exe，自带 .NET 运行时，拷贝即用，无需安装
 - 轮询频率约 250Hz（`PollIntervalMs = 4`），延迟低
+- 支持 Xbox 手柄（XInput）和 PS5 DualSense（USB 原始 HID），两者可同时使用
 - 摇杆处理：径向死区 + 可调响应曲线 + 小数位移累加，慢推不会丢像素
 - 扳机按键带迟滞（按下阈值 / 松开阈值分离），不会在临界点抖动连点
 - 滚轮按小数增量发送，现代应用（浏览器、资源管理器、VS Code 等）可平滑滚动
-- 映射可配置：光标摇杆 / 滚轮摇杆 / 左右键来源都在 `settings.json` 里
-- 手柄断开或程序暂停时自动松开所有已按下的鼠标键
+- 键盘映射：Enter / Esc / Backspace；Alt+Tab 任务切换（长按 L1 + 右摇杆/面键当方向键）
+- 语音输入：DualSense 触摸板按压开关 Windows 语音键入（Win+H），用手柄自带麦克风说话代替打字
+- 映射可配置：摇杆、点击键、键盘键、任务切换键、语音键都在 `settings.json` 里
+- 手柄断开或程序暂停时自动松开所有已按下的鼠标键 / Alt 键
 - 配置文件为 exe 同目录的 `settings.json`，首次运行自动生成
 
 ## 系统要求
 
 - Windows 10 / 11 x64
-- 支持 XInput 的手柄（Xbox 360 / Xbox One / Xbox Series 有线、无线接收器或蓝牙连接均可）
+- Xbox 手柄：支持 XInput 的型号（Xbox 360 / One / Series，有线、无线接收器或蓝牙均可）
+- PS5 DualSense：**USB 线连接**（蓝牙下 Windows 不支持它的麦克风音频；鼠标/按键映射同样建议用 USB）
+- 语音输入（可选）：Windows 11 的「语音键入」（Win+H），需要联网；中文需要系统已安装对应语言
 
 ## 使用
 
-1. 连接手柄并确认系统能识别（`joy.cpl` 或 Steam 能检测到手柄）。
+1. 连接手柄并确认系统能识别（Xbox 手柄看 `joy.cpl` 或 Steam；DualSense 插 USB 后设备管理器会出现 `DualSense Wireless Controller`）。
 2. 运行 `ControllerMouse.exe`，托盘区会出现一个图标。
-3. 直接使用四个映射即可。
+3. 直接使用映射即可。
    - **双击托盘图标**：暂停 / 恢复映射
    - **右键托盘图标**：菜单里有 暂停/恢复、退出
    - 托盘提示文字会显示当前状态：`运行中` / `已暂停` / `未连接手柄`
 
-> 注意：`SendInput` 无法向以管理员身份运行的窗口注入鼠标事件（Windows UIPI 限制）。如果需要在提权窗口里使用，请以管理员身份运行本程序。
+### 语音输入（DualSense）
+
+1. 用 USB 连接 DualSense，Windows「设置 → 系统 → 声音 → 输入」把默认输入设备设为 **耳机式麦克风 (DualSense Wireless Controller)**
+2. 第一次用 `Win+H` 时按系统提示启用「语音键入」（中文需联网）
+3. 光标放到输入框里，**按一下触摸板** → 开始听写，说话 → 文字自动输入；**再按一下触摸板** → 关闭语音输入
+4. 配合 △（Enter）发送消息、Options（Backspace）退格，可以完全用嘴 + 手柄打字
+
+> 注意：`SendInput` 无法向以管理员身份运行的窗口注入鼠标/键盘事件（Windows UIPI 限制）。如果需要在提权窗口里使用，请以管理员身份运行本程序。
 
 ## 配置
 
@@ -81,7 +93,9 @@
   "TaskSwitcherLongPressMs": 500,
   "TaskSwitcherStickThreshold": 0.5,
   "PollIntervalMs": 4,
-  "ControllerSlot": 0
+  "ControllerSlot": 0,
+  "EnableDualSense": true,
+  "DebugLog": false
 }
 ```
 
@@ -91,7 +105,7 @@
 | --- | --- | --- |
 | `CursorStick` | `"Left"` | `"Left"` / `"Right"` — 哪根摇杆移动光标 |
 | `ScrollStick` | `"Right"` | `"Left"` / `"Right"` — 哪根摇杆的上下控制滚轮（不能与 `CursorStick` 相同） |
-| `LeftClick` | `"A"` | `"None"`、`"LeftTrigger"`、`"RightTrigger"`，或按键 `"A"` `"B"` `"X"` `"Y"` `"LeftShoulder"` `"RightShoulder"` `"LeftThumb"` `"RightThumb"` `"Start"` `"Back"` `"DPadUp"` `"DPadDown"` `"DPadLeft"` `"DPadRight"` |
+| `LeftClick` | `"A"` | `"None"`、`"LeftTrigger"`、`"RightTrigger"`，或按键 `"A"` `"B"` `"X"` `"Y"` `"LeftShoulder"` `"RightShoulder"` `"LeftThumb"` `"RightThumb"` `"Start"` `"Back"` `"DPadUp"` `"DPadDown"` `"DPadLeft"` `"DPadRight"` `"Touchpad"` `"Mute"`（后两个仅 DualSense 有效） |
 | `RightClick` | `"RightTrigger"` | 同上 |
 | `BackButton` | `"B"` | 同上 — 鼠标后退键（XButton1，浏览器后退） |
 | `ForwardButton` | `"X"` | 同上 — 鼠标前进键（XButton2，浏览器前进） |
@@ -158,7 +172,9 @@ probe/                   开发期诊断工具（对比 XInput / Windows.Gaming.
 
 ## 故障排查
 
-- **托盘显示"未连接手柄"**：先在 Steam 或 `joy.cpl` 里确认手柄能被系统识别。蓝牙连接的 Xbox 手柄偶尔会"系统里看得见但 XInput 读不到"，此时关掉手柄重新开机即可（必要时在蓝牙设置里删除设备后重新配对）。
+- **托盘显示"未连接手柄"**：Xbox 手柄先在 Steam 或 `joy.cpl` 里确认能被系统识别（蓝牙连接的 Xbox 手柄偶尔会"系统里看得见但 XInput 读不到"，关掉手柄重新开机即可，必要时蓝牙设置里删除设备后重新配对）；DualSense 请确认用 USB 连接并出现在设备管理器里。
+- **DualSense 触摸板按了没反应 / 语音不工作**：确认默认输入设备已设为「耳机式麦克风 (DualSense Wireless Controller)」，并且 Windows 的语音键入（Win+H）已启用且联网；也可以先在键盘上按 Win+H 看系统语音键入本身是否正常。
 - **静止时光标自己飘 / 滚轮自己动**：调高 `Deadzone`（例如 `0.2`）。
 - **慢推滚轮在某些老程序里没反应**：部分旧式 Win32 控件只认整格（120 单位）的滚轮事件。可以反馈，后续可加兼容开关。
 - **在管理员窗口里不生效**：以管理员身份运行本程序。
+- **DualSense 摇杆速度想再调**：源码里 `DualSenseReader.cs` 的 `StickBoost`（默认 1.2）控制 DualSense 摇杆的增益。

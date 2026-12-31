@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+probe/bin/
+probe/obj/
+probe/*.txt
+*.user
+.vs/

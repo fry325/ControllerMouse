@@ -1,21 +1,12 @@
 namespace ControllerMouse;
 
 /// <summary>
-/// Turns one XInput gamepad snapshot into mouse events using the bindings in
-/// <see cref="Settings.Mapping"/>: one stick moves the cursor, the other stick's
-/// vertical axis scrolls, and chosen inputs act as mouse buttons
-/// (left / right / back / forward).
+/// Turns one gamepad snapshot into mouse / keyboard events using the per-button
+/// <see cref="Settings.Bindings"/> table, plus the analog stick actions
+/// (cursor movement and scrolling) configured in <see cref="Settings.Mapping"/>.
 /// </summary>
 internal sealed class MappingEngine
 {
-    private enum MouseAction
-    {
-        Left = 0,
-        Right = 1,
-        Back = 2,
-        Forward = 3,
-    }
-
     private enum SwitchDir
     {
         None,
@@ -25,54 +16,122 @@ internal sealed class MappingEngine
         Right,
     }
 
-    private readonly Settings _settings;
-    private readonly MappingSettings _map;
+    private sealed class BindingRuntime
+    {
+        public string Name = "";
+        public ButtonBinding Def = new();
+        public ushort Mask;
+        public int TriggerKind; // 0 = button, 1 = left trigger, 2 = right trigger
+
+        public bool Down;      // current debounced pressed state
+        public bool WasDown;   // previous frame's Down
+        public bool HoldArmed; // waiting for the hold threshold
+        public bool HoldFired;
+        public double HoldTime;
+        public bool Repeating;
+        public double NextRepeat;
+        public bool MouseDownActive;
+    }
+
+    private static readonly string[] FaceButtons = { "A", "B", "X", "Y" };
+
+    private Settings _settings;
+    private List<BindingRuntime> _bindings = new();
+    private BindingRuntime? _modifier;
+    private readonly Dictionary<string, string> _combos = new();
+    private readonly Dictionary<string, bool> _comboPrev = new();
 
     // Fractional leftovers so slow stick deflections still move smoothly.
     private double _moveAccX;
     private double _moveAccY;
     private double _scrollAcc;
 
-    private readonly bool[] _down = new bool[4];
-    private bool _escDown;
-    private bool _enterDown;
-    private bool _backspaceDown;
-    private double _backspaceHold;
-    private double _backspaceNextRepeat;
-    private bool _nextTabDown;
-    private bool _copyDown;
-    private bool _pasteDown;
-    private bool _voiceDown;
-
-    // Task switcher (hold button -> Alt+Tab, face buttons -> arrow keys).
+    // Task switcher (hold -> Alt+Tab panel, right stick / face buttons -> arrow keys).
     private bool _switcherActive;
-    private double _switcherHoldTime;
-    private long _lastQuickTapMs;
-    private bool _swHeldPrev;
-    private readonly bool[] _swButtons = new bool[5]; // indexed by (int)SwitchDir
+    private BindingRuntime? _switcherOwner;
     private SwitchDir _swDir = SwitchDir.None;
     private bool _swFired;
+    private readonly bool[] _swButtons = new bool[5]; // indexed by (int)SwitchDir
+
+    private readonly object _sync = new();
 
     public MappingEngine(Settings settings)
     {
         _settings = settings;
-        _map = settings.Mapping;
+        Reload();
+    }
+
+    /// <summary>Re-reads the binding table after the settings were modified and saved.</summary>
+    public void Reload()
+    {
+        lock (_sync)
+        {
+            ReloadCore();
+        }
+    }
+
+    private void ReloadCore()
+    {
+        _bindings = new List<BindingRuntime>();
+        _modifier = null;
+        _combos.Clear();
+
+        foreach (var name in Settings.ButtonNames)
+        {
+            if (!_settings.Bindings.TryGetValue(name, out var def) || def == null)
+            {
+                continue;
+            }
+
+            var rt = new BindingRuntime
+            {
+                Name = name,
+                Def = def,
+                Mask = ButtonMaskForName(name),
+                TriggerKind = name == "LeftTrigger" ? 1 : name == "RightTrigger" ? 2 : 0,
+            };
+            _bindings.Add(rt);
+            if (def.Action == Actions.Modifier)
+            {
+                _modifier = rt;
+            }
+        }
+
+        foreach (var face in FaceButtons)
+        {
+            _combos[face] = _settings.ModifierCombos.TryGetValue(face, out var c) ? c : Actions.None;
+            _comboPrev[face] = false;
+        }
+
+        Reset();
     }
 
     private double CursorSensitivity =>
-        _map.CursorStick == StickMapping.Left ? _settings.LeftStickSensitivity : _settings.RightStickSensitivity;
+        _settings.Mapping.CursorStick == StickMapping.Left ? _settings.LeftStickSensitivity : _settings.RightStickSensitivity;
 
     private double ScrollSensitivity =>
-        _map.ScrollStick == StickMapping.Left ? _settings.LeftStickSensitivity : _settings.RightStickSensitivity;
+        _settings.Mapping.ScrollStick == StickMapping.Left ? _settings.LeftStickSensitivity : _settings.RightStickSensitivity;
 
     public void Update(in XInputGamepad pad, double dtSeconds)
     {
-        bool switcherHeld = IsSwitcherButtonPressed(in pad);
-        _swHeldPrev = switcherHeld;
+        lock (_sync)
+        {
+            UpdateCore(in pad, dtSeconds);
+        }
+    }
+
+    private void UpdateCore(in XInputGamepad pad, double dtSeconds)
+    {
+        foreach (var rt in _bindings)
+        {
+            rt.Down = ReadPressed(rt, in pad, rt.Down);
+        }
+
+        bool modifierDown = _modifier != null && _modifier.Down;
 
         if (_switcherActive)
         {
-            if (switcherHeld)
+            if (_switcherOwner != null && _switcherOwner.Down)
             {
                 TrackTaskSwitcherStick(pad.sThumbRX, pad.sThumbRY);
                 TrackTaskSwitcherButtons(in pad);
@@ -81,211 +140,213 @@ internal sealed class MappingEngine
             {
                 EndTaskSwitcher();
             }
+
+            foreach (var rt in _bindings)
+            {
+                rt.WasDown = rt.Down;
+            }
             return;
         }
 
-        if (switcherHeld && _map.TaskSwitcherButton != ClickSource.None)
+        // Modifier layer: while the modifier input is held, face buttons fire their combos
+        // instead of their normal bindings.
+        foreach (var face in FaceButtons)
         {
-            _switcherHoldTime += dtSeconds;
-            if (_switcherHoldTime >= _settings.TaskSwitcherLongPressMs / 1000.0)
+            bool down = false;
+            foreach (var rt in _bindings)
             {
-                BeginTaskSwitcher();
+                if (rt.Name == face)
+                {
+                    down = rt.Down;
+                    break;
+                }
+            }
+
+            bool was = _comboPrev[face];
+            _comboPrev[face] = down;
+            if (down && !was && modifierDown)
+            {
+                string combo = _combos[face];
+                if (combo != Actions.None)
+                {
+                    ExecuteAction(combo);
+                }
+            }
+        }
+
+        // Normal per-button bindings.
+        foreach (var rt in _bindings)
+        {
+            if (rt == _modifier)
+            {
+                rt.WasDown = rt.Down;
+                continue;
+            }
+
+            if (modifierDown && Array.IndexOf(FaceButtons, rt.Name) >= 0)
+            {
+                // Face buttons belong to the modifier layer while it is held.
+                rt.WasDown = rt.Down;
+                continue;
+            }
+
+            ProcessBinding(rt, dtSeconds);
+
+            if (_switcherActive)
+            {
                 return;
             }
         }
-        else
+
+        UpdateCursor(in pad, dtSeconds);
+        UpdateScroll(in pad, dtSeconds);
+    }
+
+    private void ProcessBinding(BindingRuntime rt, double dt)
+    {
+        ButtonBinding def = rt.Def;
+
+        if (rt.Down)
         {
-            if (_switcherHoldTime > 0)
+            if (!rt.WasDown)
             {
-                // Short tap (released before the long-press threshold): quick Alt+Tab,
-                // i.e. jump straight to the previously used window like tapping Alt+Tab.
-                long nowMs = Environment.TickCount64;
-                if (_switcherHoldTime >= 0.04 && nowMs - _lastQuickTapMs >= 250)
+                // Press edge.
+                rt.HoldFired = false;
+                rt.HoldArmed = false;
+                rt.HoldTime = 0;
+                rt.Repeating = false;
+
+                if (HasHoldAction(def))
                 {
-                    _lastQuickTapMs = nowMs;
-                    DebugLog.Write($"task switcher quick Alt+Tab (held {_switcherHoldTime:F2}s)");
-                    MouseInput.TapAltTab();
+                    rt.HoldArmed = true;
                 }
-                _switcherHoldTime = 0;
+                else
+                {
+                    PressAction(rt, def.Action);
+                    if (def.Repeat)
+                    {
+                        rt.Repeating = true;
+                        rt.NextRepeat = _settings.BackspaceRepeatDelayMs / 1000.0;
+                    }
+                }
             }
-        }
-
-        if (_map.CursorStick == StickMapping.Left)
-        {
-            UpdateCursor(pad.sThumbLX, pad.sThumbLY, dtSeconds);
-        }
-        else
-        {
-            UpdateCursor(pad.sThumbRX, pad.sThumbRY, dtSeconds);
-        }
-
-        short scrollAxis = _map.ScrollStick == StickMapping.Left ? pad.sThumbLY : pad.sThumbRY;
-        UpdateScroll(scrollAxis, dtSeconds);
-
-        UpdateClick(in pad, _map.LeftClick, MouseAction.Left);
-        UpdateClick(in pad, _map.RightClick, MouseAction.Right);
-        UpdateClick(in pad, _map.BackButton, MouseAction.Back);
-        UpdateClick(in pad, _map.ForwardButton, MouseAction.Forward);
-        UpdateEsc(in pad);
-        UpdateEnter(in pad);
-        UpdateBackspace(in pad, dtSeconds);
-        UpdateNextTab(in pad);
-        UpdateCopyPaste(in pad);
-        UpdateVoiceInput(in pad);
-    }
-
-    private void UpdateCopyPaste(in XInputGamepad pad)
-    {
-        bool copy = IsPressed(in pad, _map.CopyButton);
-        if (copy != _copyDown)
-        {
-            _copyDown = copy;
-            if (copy)
+            else
             {
-                MouseInput.TapCopy();
+                rt.HoldTime += dt;
+
+                if (rt.HoldArmed)
+                {
+                    if (rt.HoldTime >= def.HoldMs / 1000.0)
+                    {
+                        rt.HoldArmed = false;
+                        rt.HoldFired = true;
+                        ExecuteAction(def.HoldAction);
+                    }
+                }
+                else if (rt.Repeating && rt.HoldTime >= rt.NextRepeat)
+                {
+                    PressAction(rt, def.Action);
+                    rt.NextRepeat += _settings.BackspaceRepeatMs / 1000.0;
+                }
             }
         }
-
-        bool paste = IsPressed(in pad, _map.PasteButton);
-        if (paste != _pasteDown)
+        else if (rt.WasDown)
         {
-            _pasteDown = paste;
-            if (paste)
+            // Release edge.
+            if (rt.HoldArmed && !rt.HoldFired)
             {
-                MouseInput.TapPaste();
+                rt.HoldArmed = false;
+                ExecuteAction(def.Action);
             }
-        }
-    }
-
-    private void UpdateNextTab(in XInputGamepad pad)
-    {
-        bool pressed = IsPressed(in pad, _map.NextTabButton);
-        if (pressed == _nextTabDown)
-        {
-            return;
-        }
-        _nextTabDown = pressed;
-        if (pressed)
-        {
-            MouseInput.TapNextTab();
-        }
-    }
-
-    private void UpdateBackspace(in XInputGamepad pad, double dt)
-    {
-        bool pressed = IsPressed(in pad, _map.BackspaceButton);
-        if (!pressed)
-        {
-            _backspaceDown = false;
-            return;
-        }
-
-        if (!_backspaceDown)
-        {
-            // Short press: one Backspace, like tapping the key.
-            _backspaceDown = true;
-            _backspaceHold = 0;
-            _backspaceNextRepeat = _settings.BackspaceRepeatDelayMs / 1000.0;
-            MouseInput.TapKey(MouseInput.VK_BACK);
-            return;
-        }
-
-        // Hold: keep sending Backspace repeats, like holding the key down.
-        _backspaceHold += dt;
-        if (_backspaceHold >= _backspaceNextRepeat)
-        {
-            MouseInput.TapKey(MouseInput.VK_BACK);
-            _backspaceNextRepeat += _settings.BackspaceRepeatMs / 1000.0;
-        }
-    }
-
-    private void UpdateEnter(in XInputGamepad pad)
-    {
-        bool pressed = IsPressed(in pad, _map.EnterButton);
-        if (pressed == _enterDown)
-        {
-            return;
-        }
-        _enterDown = pressed;
-        if (pressed)
-        {
-            MouseInput.TapKey(MouseInput.VK_RETURN);
-        }
-    }
-
-    private void UpdateVoiceInput(in XInputGamepad pad)
-    {
-        bool pressed = IsPressed(in pad, _map.VoiceInputButton);
-        if (pressed == _voiceDown)
-        {
-            return;
-        }
-        _voiceDown = pressed;
-        if (pressed)
-        {
-            DebugLog.Write("voice input toggle (Win+H)");
-            MouseInput.TapVoiceTyping();
-        }
-    }
-
-    private void UpdateEsc(in XInputGamepad pad)
-    {
-        bool pressed = IsPressed(in pad, _map.EscButton);
-        if (pressed == _escDown)
-        {
-            return;
-        }
-        _escDown = pressed;
-        if (pressed)
-        {
-            MouseInput.TapKey(MouseInput.VK_ESCAPE);
-        }
-    }
-
-    /// <summary>Releases any held mouse buttons / Alt key and clears accumulated motion.</summary>
-    public void Reset()
-    {
-        if (_switcherActive)
-        {
-            EndTaskSwitcher();
-        }
-        _switcherHoldTime = 0;
-        _swHeldPrev = false;
-        _swDir = SwitchDir.None;
-        _swFired = false;
-        _escDown = false;
-        _enterDown = false;
-        _backspaceDown = false;
-        _backspaceHold = 0;
-        _backspaceNextRepeat = 0;
-        _nextTabDown = false;
-        _copyDown = false;
-        _pasteDown = false;
-        _voiceDown = false;
-
-        for (int i = 0; i < _down.Length; i++)
-        {
-            if (_down[i])
+            if (rt.MouseDownActive)
             {
-                _down[i] = false;
-                SendButton((MouseAction)i, false);
+                MouseInput.MouseUp(def.Action);
+                rt.MouseDownActive = false;
             }
+            rt.HoldArmed = false;
+            rt.Repeating = false;
         }
-        _moveAccX = 0;
-        _moveAccY = 0;
-        _scrollAcc = 0;
+
+        rt.WasDown = rt.Down;
     }
+
+    private static bool HasHoldAction(ButtonBinding def) =>
+        !string.IsNullOrEmpty(def.HoldAction) && def.HoldAction != Actions.None;
+
+    private void PressAction(BindingRuntime rt, string action)
+    {
+        if (IsMouseButtonAction(action))
+        {
+            if (!rt.MouseDownActive)
+            {
+                rt.MouseDownActive = true;
+                MouseInput.MouseDown(action);
+            }
+            return;
+        }
+
+        ExecuteAction(action);
+    }
+
+    private static bool IsMouseButtonAction(string action) =>
+        action == Actions.MouseLeft || action == Actions.MouseRight || action == Actions.MouseMiddle ||
+        action == Actions.MouseBack || action == Actions.MouseForward;
+
+    private void ExecuteAction(string action)
+    {
+        if (string.IsNullOrEmpty(action) || action == Actions.None)
+        {
+            return;
+        }
+
+        switch (action)
+        {
+            case Actions.MouseLeft:
+            case Actions.MouseRight:
+            case Actions.MouseMiddle:
+            case Actions.MouseBack:
+            case Actions.MouseForward:
+                // Tap-style mouse click (hold semantics are handled in PressAction).
+                MouseInput.MouseDown(action);
+                MouseInput.MouseUp(action);
+                return;
+            case Actions.WheelUp:
+                MouseInput.Wheel(MouseInput.WHEEL_DELTA);
+                return;
+            case Actions.WheelDown:
+                MouseInput.Wheel(-MouseInput.WHEEL_DELTA);
+                return;
+            case Actions.Voice:
+                DebugLog.Write("voice input toggle (Win+H)");
+                MouseInput.TapVoiceTyping();
+                return;
+            case Actions.TaskSwitcher:
+                BeginTaskSwitcher();
+                return;
+            case Actions.Modifier:
+                return;
+        }
+
+        if (action.StartsWith("Key:", StringComparison.Ordinal))
+        {
+            MouseInput.TapCombo(action.Substring(4));
+        }
+    }
+
+    // ---------------- task switcher ----------------
 
     private void BeginTaskSwitcher()
     {
-        // Swallow any held mouse buttons before taking over the screen.
-        for (int i = 0; i < _down.Length; i++)
+        // Release any held mouse buttons and pending holds before taking over the screen.
+        foreach (var rt in _bindings)
         {
-            if (_down[i])
+            if (rt.MouseDownActive)
             {
-                _down[i] = false;
-                SendButton((MouseAction)i, false);
+                rt.MouseDownActive = false;
+                MouseInput.MouseUp(rt.Def.Action);
             }
+            rt.HoldArmed = false;
+            rt.Repeating = false;
         }
         _moveAccX = 0;
         _moveAccY = 0;
@@ -296,7 +357,7 @@ internal sealed class MappingEngine
         MouseInput.TapKey(MouseInput.VK_TAB);
 
         _switcherActive = true;
-        _switcherHoldTime = 0;
+        _switcherOwner = _bindings.FirstOrDefault(b => b.Def.HoldAction == Actions.TaskSwitcher);
         Array.Clear(_swButtons);
         _swDir = SwitchDir.None;
         _swFired = false;
@@ -312,25 +373,11 @@ internal sealed class MappingEngine
         // Releasing Alt commits the selection and closes the switcher.
         MouseInput.KeyUp(MouseInput.VK_LMENU);
         _switcherActive = false;
+        _switcherOwner = null;
         Array.Clear(_swButtons);
         _swDir = SwitchDir.None;
         _swFired = false;
         DebugLog.Write("switch close");
-    }
-
-    private bool IsSwitcherButtonPressed(in XInputGamepad pad)
-    {
-        switch (_map.TaskSwitcherButton)
-        {
-            case ClickSource.None:
-                return false;
-            case ClickSource.LeftTrigger:
-                return TriggerPressed(pad.bLeftTrigger, _swHeldPrev);
-            case ClickSource.RightTrigger:
-                return TriggerPressed(pad.bRightTrigger, _swHeldPrev);
-            default:
-                return (pad.wButtons & ButtonMask(_map.TaskSwitcherButton)) != 0;
-        }
     }
 
     private void TrackTaskSwitcherStick(short rawX, short rawY)
@@ -341,8 +388,7 @@ internal sealed class MappingEngine
         double magnitude = Math.Max(Math.Abs(nx), Math.Abs(ny));
 
         // Latch with hysteresis: one arrow press per stick push, re-armed only after
-        // the stick drops well below the trigger threshold (half of it). Holding a
-        // direction never auto-repeats because the Alt+Tab grid wraps around.
+        // the stick drops well below the trigger threshold (half of it).
         double rearm = threshold * 0.5;
         if (_swFired)
         {
@@ -379,13 +425,10 @@ internal sealed class MappingEngine
 
     private void TrackTaskSwitcherButtons(in XInputGamepad pad)
     {
-        // Digital face buttons instead of the analog stick: one arrow press per button
-        // press, no drift/noise, and the normal mouse/Back/Forward bindings on these
-        // buttons stay suppressed while the switcher is open (Update returns early).
-        UpdateSwitchButton(in pad, _map.TaskSwitcherUp, SwitchDir.Up);
-        UpdateSwitchButton(in pad, _map.TaskSwitcherDown, SwitchDir.Down);
-        UpdateSwitchButton(in pad, _map.TaskSwitcherLeft, SwitchDir.Left);
-        UpdateSwitchButton(in pad, _map.TaskSwitcherRight, SwitchDir.Right);
+        UpdateSwitchButton(in pad, _settings.Mapping.TaskSwitcherUp, SwitchDir.Up);
+        UpdateSwitchButton(in pad, _settings.Mapping.TaskSwitcherDown, SwitchDir.Down);
+        UpdateSwitchButton(in pad, _settings.Mapping.TaskSwitcherLeft, SwitchDir.Left);
+        UpdateSwitchButton(in pad, _settings.Mapping.TaskSwitcherRight, SwitchDir.Right);
     }
 
     private void UpdateSwitchButton(in XInputGamepad pad, ClickSource source, SwitchDir dir)
@@ -422,16 +465,58 @@ internal sealed class MappingEngine
         }
     }
 
-    private bool IsPressed(in XInputGamepad pad, ClickSource source) => source switch
-    {
-        ClickSource.None => false,
-        ClickSource.LeftTrigger => pad.bLeftTrigger >= _settings.TriggerPressThreshold,
-        ClickSource.RightTrigger => pad.bRightTrigger >= _settings.TriggerPressThreshold,
-        _ => (pad.wButtons & ButtonMask(source)) != 0,
-    };
+    // ---------------- resets ----------------
 
-    private void UpdateCursor(short rawX, short rawY, double dt)
+    /// <summary>Releases any held mouse buttons / Alt key and clears all pending state.</summary>
+    public void Reset()
     {
+        lock (_sync)
+        {
+            ResetCore();
+        }
+    }
+
+    private void ResetCore()
+    {
+        if (_switcherActive)
+        {
+            EndTaskSwitcher();
+        }
+
+        foreach (var rt in _bindings)
+        {
+            if (rt.MouseDownActive)
+            {
+                rt.MouseDownActive = false;
+                MouseInput.MouseUp(rt.Def.Action);
+            }
+            rt.HoldArmed = false;
+            rt.HoldFired = false;
+            rt.HoldTime = 0;
+            rt.Repeating = false;
+            rt.NextRepeat = 0;
+            if (!rt.Down)
+            {
+                rt.WasDown = false;
+            }
+        }
+        foreach (var face in FaceButtons)
+        {
+            _comboPrev[face] = false;
+        }
+
+        _moveAccX = 0;
+        _moveAccY = 0;
+        _scrollAcc = 0;
+    }
+
+    // ---------------- analog sticks ----------------
+
+    private void UpdateCursor(in XInputGamepad pad, double dt)
+    {
+        short rawX = _settings.Mapping.CursorStick == StickMapping.Left ? pad.sThumbLX : pad.sThumbRX;
+        short rawY = _settings.Mapping.CursorStick == StickMapping.Left ? pad.sThumbLY : pad.sThumbRY;
+
         double nx = rawX / 32768.0;
         double ny = rawY / 32768.0;
 
@@ -471,8 +556,9 @@ internal sealed class MappingEngine
         MouseInput.MoveBy(dx, dy);
     }
 
-    private void UpdateScroll(short rawY, double dt)
+    private void UpdateScroll(in XInputGamepad pad, double dt)
     {
+        short rawY = _settings.Mapping.ScrollStick == StickMapping.Left ? pad.sThumbLY : pad.sThumbRY;
         double ny = rawY / 32768.0;
         double dz = _settings.Deadzone;
         if (Math.Abs(ny) <= dz)
@@ -501,56 +587,49 @@ internal sealed class MappingEngine
         MouseInput.Wheel(delta);
     }
 
-    private void UpdateClick(in XInputGamepad pad, ClickSource source, MouseAction action)
+    // ---------------- helpers ----------------
+
+    private bool ReadPressed(BindingRuntime rt, in XInputGamepad pad, bool wasDown)
     {
-        bool isDown = _down[(int)action];
-        bool pressed;
-        switch (source)
+        return rt.TriggerKind switch
         {
-            case ClickSource.None:
-                pressed = false;
-                break;
-            case ClickSource.LeftTrigger:
-                pressed = TriggerPressed(pad.bLeftTrigger, isDown);
-                break;
-            case ClickSource.RightTrigger:
-                pressed = TriggerPressed(pad.bRightTrigger, isDown);
-                break;
-            default:
-                pressed = (pad.wButtons & ButtonMask(source)) != 0;
-                break;
-        }
-
-        if (pressed == isDown)
-        {
-            return;
-        }
-
-        _down[(int)action] = pressed;
-        SendButton(action, pressed);
-    }
-
-    private static void SendButton(MouseAction action, bool down)
-    {
-        switch (action)
-        {
-            case MouseAction.Left:
-                if (down) MouseInput.LeftDown(); else MouseInput.LeftUp();
-                break;
-            case MouseAction.Right:
-                if (down) MouseInput.RightDown(); else MouseInput.RightUp();
-                break;
-            case MouseAction.Back:
-                if (down) MouseInput.XButtonDown(MouseInput.XBUTTON1); else MouseInput.XButtonUp(MouseInput.XBUTTON1);
-                break;
-            case MouseAction.Forward:
-                if (down) MouseInput.XButtonDown(MouseInput.XBUTTON2); else MouseInput.XButtonUp(MouseInput.XBUTTON2);
-                break;
-        }
+            1 => TriggerPressed(pad.bLeftTrigger, wasDown),
+            2 => TriggerPressed(pad.bRightTrigger, wasDown),
+            _ => (pad.wButtons & rt.Mask) != 0,
+        };
     }
 
     private bool TriggerPressed(byte trigger, bool isDown) =>
         isDown ? trigger > _settings.TriggerReleaseThreshold : trigger >= _settings.TriggerPressThreshold;
+
+    private bool IsPressed(in XInputGamepad pad, ClickSource source) => source switch
+    {
+        ClickSource.None => false,
+        ClickSource.LeftTrigger => pad.bLeftTrigger >= _settings.TriggerPressThreshold,
+        ClickSource.RightTrigger => pad.bRightTrigger >= _settings.TriggerPressThreshold,
+        _ => (pad.wButtons & ButtonMask(source)) != 0,
+    };
+
+    private static ushort ButtonMaskForName(string name) => name switch
+    {
+        "A" => XInputButtons.A,
+        "B" => XInputButtons.B,
+        "X" => XInputButtons.X,
+        "Y" => XInputButtons.Y,
+        "LeftShoulder" => XInputButtons.LeftShoulder,
+        "RightShoulder" => XInputButtons.RightShoulder,
+        "LeftThumb" => XInputButtons.LeftThumb,
+        "RightThumb" => XInputButtons.RightThumb,
+        "Back" => XInputButtons.Back,
+        "Start" => XInputButtons.Start,
+        "DPadUp" => XInputButtons.DPadUp,
+        "DPadDown" => XInputButtons.DPadDown,
+        "DPadLeft" => XInputButtons.DPadLeft,
+        "DPadRight" => XInputButtons.DPadRight,
+        "Touchpad" => XInputButtons.Touchpad,
+        "Mute" => XInputButtons.Mute,
+        _ => 0,
+    };
 
     private static ushort ButtonMask(ClickSource source) => source switch
     {

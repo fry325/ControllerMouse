@@ -3,7 +3,7 @@ namespace ControllerMouse;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         using var mutex = new Mutex(true, @"Local\ControllerMouse.SingleInstance", out bool createdNew);
         if (!createdNew)
@@ -12,6 +12,11 @@ internal static class Program
         }
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new TrayApp());
+        var tray = new TrayApp();
+        if (args.Contains("--settings"))
+        {
+            tray.ShowSettings();
+        }
+        Application.Run(tray);
     }
 }

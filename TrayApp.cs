@@ -10,7 +10,8 @@ internal sealed class TrayApp : ApplicationContext
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _pauseItem;
     private readonly Thread _worker;
-    private readonly DualSenseReader? _dualSense;
+    private DualSenseReader? _dualSense;
+    private SettingsForm? _settingsForm;
 
     private volatile bool _paused;
     private volatile bool _connected;
@@ -34,6 +35,7 @@ internal sealed class TrayApp : ApplicationContext
 
         _pauseItem = new ToolStripMenuItem("暂停映射", null, (_, _) => TogglePause());
         var menu = new ContextMenuStrip();
+        menu.Items.Add(new ToolStripMenuItem("设置…", null, (_, _) => ShowSettings()));
         menu.Items.Add(_pauseItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(new ToolStripMenuItem("退出", null, (_, _) => ExitApp()));
@@ -45,7 +47,7 @@ internal sealed class TrayApp : ApplicationContext
             ContextMenuStrip = menu,
             Visible = true,
         };
-        _icon.DoubleClick += (_, _) => TogglePause();
+        _icon.DoubleClick += (_, _) => ShowSettings();
         UpdateTooltip();
 
         _worker = new Thread(WorkerLoop) { IsBackground = true, Name = "GamepadPoller" };
@@ -61,6 +63,55 @@ internal sealed class TrayApp : ApplicationContext
             _engine.Reset();
         }
         UpdateTooltip();
+    }
+
+    private void SetPaused(bool paused)
+    {
+        if (_paused == paused)
+        {
+            return;
+        }
+        _paused = paused;
+        _pauseItem.Checked = _paused;
+        if (_paused)
+        {
+            _engine.Reset();
+        }
+        UpdateTooltip();
+    }
+
+    public void ShowSettings()
+    {
+        if (_settingsForm != null && !_settingsForm.IsDisposed)
+        {
+            _settingsForm.Activate();
+            return;
+        }
+
+        _settingsForm = new SettingsForm(
+            _settings,
+            Settings.DefaultPath,
+            ApplySettings,
+            () => _paused,
+            SetPaused,
+            ExitApp);
+        _settingsForm.FormClosed += (_, _) => _settingsForm = null;
+        _settingsForm.Show();
+        _settingsForm.Activate();
+    }
+
+    private void ApplySettings(Settings settings)
+    {
+        DebugLog.Enabled = settings.DebugLog;
+        _engine.Reload();
+
+        // DualSense reader binds its stick gain at construction, so rebuild it.
+        _dualSense?.Dispose();
+        _dualSense = null;
+        if (settings.EnableDualSense)
+        {
+            _dualSense = new DualSenseReader(settings.DualSenseStickBoost);
+        }
     }
 
     private void ExitApp()

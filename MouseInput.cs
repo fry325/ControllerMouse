@@ -13,6 +13,8 @@ internal static class MouseInput
     private const uint MOUSEEVENTF_LEFTUP = 0x0004;
     private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
     private const uint MOUSEEVENTF_RIGHTUP = 0x0010;
+    private const uint MOUSEEVENTF_MIDDLEDOWN = 0x0020;
+    private const uint MOUSEEVENTF_MIDDLEUP = 0x0040;
     private const uint MOUSEEVENTF_XDOWN = 0x0080;
     private const uint MOUSEEVENTF_XUP = 0x0100;
     private const uint MOUSEEVENTF_WHEEL = 0x0800;
@@ -139,6 +141,8 @@ internal static class MouseInput
     public static void LeftUp() => SendMouse(0, 0, 0, MOUSEEVENTF_LEFTUP);
     public static void RightDown() => SendMouse(0, 0, 0, MOUSEEVENTF_RIGHTDOWN);
     public static void RightUp() => SendMouse(0, 0, 0, MOUSEEVENTF_RIGHTUP);
+    public static void MiddleDown() => SendMouse(0, 0, 0, MOUSEEVENTF_MIDDLEDOWN);
+    public static void MiddleUp() => SendMouse(0, 0, 0, MOUSEEVENTF_MIDDLEUP);
     public static void XButtonDown(uint xButton) => SendMouse(0, 0, xButton, MOUSEEVENTF_XDOWN);
     public static void XButtonUp(uint xButton) => SendMouse(0, 0, xButton, MOUSEEVENTF_XUP);
     public static void Wheel(int delta) => SendMouse(0, 0, unchecked((uint)delta), MOUSEEVENTF_WHEEL);
@@ -189,5 +193,49 @@ internal static class MouseInput
         KeyDown(VK_CONTROL);
         TapKey(VK_V);
         KeyUp(VK_CONTROL);
+    }
+
+    /// <summary>Sends an arbitrary key or shortcut combo such as "Enter", "Ctrl+C", "Alt+F4".</summary>
+    public static void TapCombo(string combo)
+    {
+        if (!KeyCombo.TryParse(combo, out var parsed, out _))
+        {
+            return;
+        }
+
+        foreach (var mod in parsed.Modifiers)
+        {
+            SendKey(mod, true);
+        }
+        SendKey(parsed.KeyVk, true, parsed.KeyExtended);
+        SendKey(parsed.KeyVk, false, parsed.KeyExtended);
+        for (int i = parsed.Modifiers.Count - 1; i >= 0; i--)
+        {
+            SendKey(parsed.Modifiers[i], false);
+        }
+    }
+
+    public static void MouseDown(string mouseAction)
+    {
+        switch (mouseAction)
+        {
+            case Actions.MouseLeft: LeftDown(); break;
+            case Actions.MouseRight: RightDown(); break;
+            case Actions.MouseMiddle: MiddleDown(); break;
+            case Actions.MouseBack: XButtonDown(XBUTTON1); break;
+            case Actions.MouseForward: XButtonDown(XBUTTON2); break;
+        }
+    }
+
+    public static void MouseUp(string mouseAction)
+    {
+        switch (mouseAction)
+        {
+            case Actions.MouseLeft: LeftUp(); break;
+            case Actions.MouseRight: RightUp(); break;
+            case Actions.MouseMiddle: MiddleUp(); break;
+            case Actions.MouseBack: XButtonUp(XBUTTON1); break;
+            case Actions.MouseForward: XButtonUp(XBUTTON2); break;
+        }
     }
 }

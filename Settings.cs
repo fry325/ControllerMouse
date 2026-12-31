@@ -32,7 +32,64 @@ public enum ClickSource
     Mute,
 }
 
-/// <summary>Which gamepad input drives which mouse action.</summary>
+/// <summary>One gamepad button binding: what it does on press and (optionally) on hold.</summary>
+public sealed class ButtonBinding
+{
+    /// <summary>Action on press/tap. See <see cref="Actions"/> for the string format.</summary>
+    public string Action { get; set; } = "None";
+
+    /// <summary>Optional action when the button is held for <see cref="HoldMs"/> ("None" = no hold action).</summary>
+    public string HoldAction { get; set; } = "None";
+
+    /// <summary>Hold time in milliseconds before <see cref="HoldAction"/> fires.</summary>
+    public int HoldMs { get; set; } = 500;
+
+    /// <summary>When true, holding the button repeats <see cref="Action"/> (like holding a keyboard key).</summary>
+    public bool Repeat { get; set; } = false;
+}
+
+/// <summary>Action string helpers shared by Settings, MappingEngine and the settings UI.</summary>
+public static class Actions
+{
+    public const string None = "None";
+    public const string MouseLeft = "Mouse:Left";
+    public const string MouseRight = "Mouse:Right";
+    public const string MouseMiddle = "Mouse:Middle";
+    public const string MouseBack = "Mouse:Back";
+    public const string MouseForward = "Mouse:Forward";
+    public const string WheelUp = "Wheel:Up";
+    public const string WheelDown = "Wheel:Down";
+    public const string Voice = "Special:Voice";
+    public const string TaskSwitcher = "Special:TaskSwitcher";
+    public const string Modifier = "Special:Modifier";
+
+    public static bool IsValid(string? action)
+    {
+        if (string.IsNullOrWhiteSpace(action)) return false;
+        if (action == None) return true;
+        if (action == Voice || action == TaskSwitcher || action == Modifier) return true;
+        if (action == MouseLeft || action == MouseRight || action == MouseMiddle ||
+            action == MouseBack || action == MouseForward || action == WheelUp || action == WheelDown) return true;
+        if (action.StartsWith("Key:", StringComparison.Ordinal))
+        {
+            return KeyCombo.TryParse(action.Substring(4), out _, out _);
+        }
+        return false;
+    }
+
+    public static string Normalize(string? action)
+    {
+        if (string.IsNullOrWhiteSpace(action)) return None;
+        action = action.Trim();
+        if (action.StartsWith("Key:", StringComparison.Ordinal))
+        {
+            var combo = action.Substring(4);
+            return KeyCombo.TryParse(combo, out _, out var canonical) ? "Key:" + canonical : None;
+        }
+        return IsValid(action) ? action : None;
+    }
+}
+
 public sealed class MappingSettings
 {
     /// <summary>Stick used to move the cursor: "Left" or "Right".</summary>
@@ -41,57 +98,30 @@ public sealed class MappingSettings
     /// <summary>Stick whose vertical axis scrolls the wheel: "Left" or "Right".</summary>
     public StickMapping ScrollStick { get; set; } = StickMapping.Right;
 
-    /// <summary>Input that acts as the left mouse button (trigger or button name).</summary>
-    public ClickSource LeftClick { get; set; } = ClickSource.A;
-
-    /// <summary>Input that acts as the right mouse button (trigger or button name).</summary>
-    public ClickSource RightClick { get; set; } = ClickSource.RightTrigger;
-
-    /// <summary>Input that acts as the mouse Back button (XButton1, browser back).</summary>
-    public ClickSource BackButton { get; set; } = ClickSource.B;
-
-    /// <summary>Input that acts as the mouse Forward button (XButton2, browser forward).</summary>
-    public ClickSource ForwardButton { get; set; } = ClickSource.X;
-
-    /// <summary>
-    /// Input that, when held for <see cref="Settings.TaskSwitcherLongPressMs"/>, opens the Alt+Tab task switcher
-    /// ("None" disables). While held, X/Y/A/B act as arrow keys to move the selection.
-    /// </summary>
-    public ClickSource TaskSwitcherButton { get; set; } = ClickSource.LeftShoulder;
-
-    /// <summary>Input that acts as the keyboard Esc key, e.g. to exit fullscreen video ("None" disables).</summary>
-    public ClickSource EscButton { get; set; } = ClickSource.Back;
-
-    /// <summary>Input that acts as the keyboard Enter key, e.g. to send a chat message ("None" disables).</summary>
-    public ClickSource EnterButton { get; set; } = ClickSource.Y;
-
-    /// <summary>Input that acts as the keyboard Backspace key ("None" disables).</summary>
-    public ClickSource BackspaceButton { get; set; } = ClickSource.Start;
-
-    /// <summary>Input that sends Ctrl+Tab to switch to the next tab ("None" disables).</summary>
-    public ClickSource NextTabButton { get; set; } = ClickSource.RightShoulder;
-
-    /// <summary>Input that sends Ctrl+C (copy) ("None" disables).</summary>
-    public ClickSource CopyButton { get; set; } = ClickSource.LeftThumb;
-
-    /// <summary>Input that sends Ctrl+V (paste) ("None" disables).</summary>
-    public ClickSource PasteButton { get; set; } = ClickSource.RightThumb;
-
     // Face-button layout mirrors the keyboard arrow keys: Y=up, A=down, X=left, B=right.
     // Used only while the task switcher (Alt+Tab) is open.
     public ClickSource TaskSwitcherUp { get; set; } = ClickSource.Y;
     public ClickSource TaskSwitcherDown { get; set; } = ClickSource.A;
     public ClickSource TaskSwitcherLeft { get; set; } = ClickSource.X;
     public ClickSource TaskSwitcherRight { get; set; } = ClickSource.B;
-
-    /// <summary>Input that toggles Windows voice typing (Win+H): DualSense touchpad click by default ("None" disables).</summary>
-    public ClickSource VoiceInputButton { get; set; } = ClickSource.Touchpad;
 }
 
 public sealed class Settings
 {
-    /// <summary>Which gamepad inputs map to which mouse actions.</summary>
+    /// <summary>Which gamepad inputs map to which mouse/keyboard actions.</summary>
     public MappingSettings Mapping { get; set; } = new();
+
+    /// <summary>
+    /// Per-button bindings, keyed by pad button name (A, B, X, Y, LeftShoulder, RightShoulder,
+    /// LeftTrigger, RightTrigger, LeftThumb, RightThumb, Back, Start, DPadUp/Down/Left/Right, Touchpad, Mute).
+    /// </summary>
+    public Dictionary<string, ButtonBinding> Bindings { get; set; } = new();
+
+    /// <summary>
+    /// Combos while the modifier button (default LeftTrigger=L2) is held, keyed by face button
+    /// (A, B, X, Y). Values are action strings, e.g. "Key:Alt+F4". "None" = no combo.
+    /// </summary>
+    public Dictionary<string, string> ModifierCombos { get; set; } = new();
 
     /// <summary>Radial deadzone for both sticks, in normalized units (0..1).</summary>
     public double Deadzone { get; set; } = 0.15;
@@ -116,9 +146,6 @@ public sealed class Settings
 
     /// <summary>Scroll speed at full scroll-stick deflection, in wheel notches (120 units) per second.</summary>
     public double MaxScrollNotchesPerSec { get; set; } = 12;
-
-    /// <summary>Hold time in milliseconds before the task switcher opens.</summary>
-    public int TaskSwitcherLongPressMs { get; set; } = 500;
 
     /// <summary>Right-stick deflection (0..1) needed to move the selection in the task switcher.</summary>
     public double TaskSwitcherStickThreshold { get; set; } = 0.5;
@@ -146,6 +173,46 @@ public sealed class Settings
     /// higher (e.g. 1.2) makes cursor/scroll reach full speed earlier.
     /// </summary>
     public double DualSenseStickBoost { get; set; } = 1.0;
+
+    /// <summary>Ordered list of bindable pad button names (index order matches the settings UI).</summary>
+    public static readonly string[] ButtonNames =
+    {
+        "A", "B", "X", "Y",
+        "LeftShoulder", "RightShoulder", "LeftTrigger", "RightTrigger",
+        "LeftThumb", "RightThumb", "Back", "Start",
+        "DPadUp", "DPadDown", "DPadLeft", "DPadRight",
+        "Touchpad", "Mute",
+    };
+
+    public static Dictionary<string, ButtonBinding> DefaultBindings() => new()
+    {
+        ["A"] = new ButtonBinding { Action = Actions.MouseLeft },
+        ["B"] = new ButtonBinding { Action = Actions.MouseBack },
+        ["X"] = new ButtonBinding { Action = Actions.MouseForward },
+        ["Y"] = new ButtonBinding { Action = "Key:Enter" },
+        ["LeftShoulder"] = new ButtonBinding { Action = "Key:Alt+Tab", HoldAction = Actions.TaskSwitcher, HoldMs = 500 },
+        ["RightShoulder"] = new ButtonBinding { Action = "Key:Ctrl+Tab" },
+        ["LeftTrigger"] = new ButtonBinding { Action = Actions.Modifier },
+        ["RightTrigger"] = new ButtonBinding { Action = Actions.MouseRight },
+        ["LeftThumb"] = new ButtonBinding { Action = "Key:Ctrl+C" },
+        ["RightThumb"] = new ButtonBinding { Action = "Key:Ctrl+V" },
+        ["Back"] = new ButtonBinding { Action = "Key:Esc" },
+        ["Start"] = new ButtonBinding { Action = "Key:Backspace", Repeat = true },
+        ["DPadUp"] = new ButtonBinding { Action = Actions.None },
+        ["DPadDown"] = new ButtonBinding { Action = Actions.None },
+        ["DPadLeft"] = new ButtonBinding { Action = Actions.None },
+        ["DPadRight"] = new ButtonBinding { Action = Actions.None },
+        ["Touchpad"] = new ButtonBinding { Action = Actions.Voice },
+        ["Mute"] = new ButtonBinding { Action = Actions.None },
+    };
+
+    public static Dictionary<string, string> DefaultModifierCombos() => new()
+    {
+        ["A"] = Actions.None,
+        ["B"] = "Key:Alt+F4",  // L2 + ○ (cross/non-Xbox B position) -> close window
+        ["X"] = Actions.None,
+        ["Y"] = "Key:Ctrl+F4", // L2 + △ -> close tab
+    };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -185,6 +252,7 @@ public sealed class Settings
         }
 
         var defaults = new Settings();
+        defaults.Sanitize();
         try
         {
             defaults.Save(path);
@@ -201,7 +269,7 @@ public sealed class Settings
         File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
     }
 
-    private void Sanitize()
+    public void Sanitize()
     {
         Mapping ??= new MappingSettings();
 
@@ -213,28 +281,40 @@ public sealed class Settings
 
         if (!Enum.IsDefined(Mapping.CursorStick)) Mapping.CursorStick = StickMapping.Left;
         if (!Enum.IsDefined(Mapping.ScrollStick)) Mapping.ScrollStick = StickMapping.Right;
-        if (!Enum.IsDefined(Mapping.LeftClick)) Mapping.LeftClick = ClickSource.A;
-        if (!Enum.IsDefined(Mapping.RightClick)) Mapping.RightClick = ClickSource.RightTrigger;
-        if (!Enum.IsDefined(Mapping.BackButton)) Mapping.BackButton = ClickSource.B;
-        if (!Enum.IsDefined(Mapping.ForwardButton)) Mapping.ForwardButton = ClickSource.X;
-        if (!Enum.IsDefined(Mapping.TaskSwitcherButton)) Mapping.TaskSwitcherButton = ClickSource.LeftShoulder;
-        if (!Enum.IsDefined(Mapping.EscButton)) Mapping.EscButton = ClickSource.Back;
-        if (!Enum.IsDefined(Mapping.EnterButton)) Mapping.EnterButton = ClickSource.Y;
-        if (!Enum.IsDefined(Mapping.BackspaceButton)) Mapping.BackspaceButton = ClickSource.Start;
-        if (!Enum.IsDefined(Mapping.NextTabButton)) Mapping.NextTabButton = ClickSource.RightShoulder;
-        if (!Enum.IsDefined(Mapping.CopyButton)) Mapping.CopyButton = ClickSource.LeftThumb;
-        if (!Enum.IsDefined(Mapping.PasteButton)) Mapping.PasteButton = ClickSource.RightThumb;
         if (!Enum.IsDefined(Mapping.TaskSwitcherUp)) Mapping.TaskSwitcherUp = ClickSource.Y;
         if (!Enum.IsDefined(Mapping.TaskSwitcherDown)) Mapping.TaskSwitcherDown = ClickSource.A;
         if (!Enum.IsDefined(Mapping.TaskSwitcherLeft)) Mapping.TaskSwitcherLeft = ClickSource.X;
         if (!Enum.IsDefined(Mapping.TaskSwitcherRight)) Mapping.TaskSwitcherRight = ClickSource.B;
-        if (!Enum.IsDefined(Mapping.VoiceInputButton)) Mapping.VoiceInputButton = ClickSource.Touchpad;
 
-        TaskSwitcherLongPressMs = Math.Clamp(TaskSwitcherLongPressMs, 100, 3000);
-        TaskSwitcherStickThreshold = Math.Clamp(TaskSwitcherStickThreshold, 0.2, 0.95);
-        BackspaceRepeatDelayMs = Math.Clamp(BackspaceRepeatDelayMs, 100, 3000);
-        BackspaceRepeatMs = Math.Clamp(BackspaceRepeatMs, 20, 500);
-        DualSenseStickBoost = Math.Clamp(DualSenseStickBoost, 0.5, 3.0);
+        // Bindings: merge missing buttons from defaults, normalise action strings.
+        Bindings ??= new Dictionary<string, ButtonBinding>();
+        var defaults = DefaultBindings();
+        foreach (var name in ButtonNames)
+        {
+            if (!Bindings.TryGetValue(name, out var b) || b == null)
+            {
+                Bindings[name] = defaults[name];
+                continue;
+            }
+            b.Action = Actions.Normalize(b.Action);
+            b.HoldAction = Actions.Normalize(b.HoldAction);
+            b.HoldMs = Math.Clamp(b.HoldMs, 50, 5000);
+            if (b.HoldAction == Actions.None) b.HoldMs = Math.Max(b.HoldMs, 50);
+        }
+
+        ModifierCombos ??= new Dictionary<string, string>();
+        var defaultCombos = DefaultModifierCombos();
+        foreach (var face in new[] { "A", "B", "X", "Y" })
+        {
+            if (!ModifierCombos.ContainsKey(face) || ModifierCombos[face] == null)
+            {
+                ModifierCombos[face] = defaultCombos[face];
+            }
+            else
+            {
+                ModifierCombos[face] = Actions.Normalize(ModifierCombos[face]);
+            }
+        }
 
         Deadzone = Math.Clamp(Deadzone, 0.0, 0.9);
         CurveExponent = Math.Clamp(CurveExponent, 1.0, 4.0);
@@ -244,7 +324,11 @@ public sealed class Settings
         TriggerPressThreshold = Math.Clamp(TriggerPressThreshold, 1, 255);
         TriggerReleaseThreshold = Math.Clamp(TriggerReleaseThreshold, 0, TriggerPressThreshold);
         MaxScrollNotchesPerSec = Math.Clamp(MaxScrollNotchesPerSec, 0.5, 100);
+        TaskSwitcherStickThreshold = Math.Clamp(TaskSwitcherStickThreshold, 0.2, 0.95);
+        BackspaceRepeatDelayMs = Math.Clamp(BackspaceRepeatDelayMs, 100, 3000);
+        BackspaceRepeatMs = Math.Clamp(BackspaceRepeatMs, 20, 500);
         PollIntervalMs = Math.Clamp(PollIntervalMs, 1, 50);
         ControllerSlot = Math.Min(ControllerSlot, 3);
+        DualSenseStickBoost = Math.Clamp(DualSenseStickBoost, 0.5, 3.0);
     }
 }

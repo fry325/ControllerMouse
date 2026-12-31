@@ -10,8 +10,10 @@
 | 右摇杆上下 | 滚轮滚动（平滑增量，不是一格一格跳） |
 | B 键 | 鼠标后退键（XButton1，浏览器后退） |
 | X 键 | 鼠标前进键（XButton2，浏览器前进） |
+| 视图键 (View/Back ⧉) | 键盘 Esc 键（全屏视频退出等） |
+| 长按左肩键 (LB/L1, 0.5 秒) | 打开 Alt+Tab 任务切换界面；按住期间右摇杆上下左右摆动 = 方向键（也可用 Y/A/X/B 当上下左右），每推一次走一格、回中才能再推；松开左肩键 = 确认切换。切换界面打开期间鼠标/滚轮/点击全部暂停 |
 
-所有映射都可以在 `settings.json` 的 `Mapping` 里改（摇杆左右任选，四个鼠标键可绑定任意扳机或按键）。
+所有映射都可以在 `settings.json` 的 `Mapping` 里改（摇杆左右任选，鼠标键可绑定任意扳机或按键）。
 
 ## 特性
 
@@ -52,7 +54,13 @@
     "LeftClick": "A",
     "RightClick": "RightTrigger",
     "BackButton": "B",
-    "ForwardButton": "X"
+    "ForwardButton": "X",
+    "TaskSwitcherButton": "LeftShoulder",
+    "EscButton": "Back",
+    "TaskSwitcherUp": "Y",
+    "TaskSwitcherDown": "A",
+    "TaskSwitcherLeft": "X",
+    "TaskSwitcherRight": "B"
   },
   "Deadzone": 0.15,
   "CurveExponent": 1.8,
@@ -62,6 +70,8 @@
   "TriggerPressThreshold": 128,
   "TriggerReleaseThreshold": 90,
   "MaxScrollNotchesPerSec": 12,
+  "TaskSwitcherLongPressMs": 500,
+  "TaskSwitcherStickThreshold": 0.5,
   "PollIntervalMs": 4,
   "ControllerSlot": 0
 }
@@ -77,6 +87,12 @@
 | `RightClick` | `"RightTrigger"` | 同上 |
 | `BackButton` | `"B"` | 同上 — 鼠标后退键（XButton1，浏览器后退） |
 | `ForwardButton` | `"X"` | 同上 — 鼠标前进键（XButton2，浏览器前进） |
+| `TaskSwitcherButton` | `"LeftShoulder"` | 长按该输入打开 Alt+Tab 任务切换界面（`LeftShoulder` 即 L1/LB；也可填扳机等，扳机按模拟量阈值判定），`"None"` 禁用 |
+| `EscButton` | `"Back"` | 该输入作为键盘 Esc 键（`"Back"` 即 Xbox 手柄上的视图键 ⧉），`"None"` 禁用 |
+| `TaskSwitcherUp` | `"Y"` | 切换界面中：方向上键（与右摇杆同时可用，可设 `"None"` 只用摇杆） |
+| `TaskSwitcherDown` | `"A"` | 切换界面中：方向下键 |
+| `TaskSwitcherLeft` | `"X"` | 切换界面中：方向左键 |
+| `TaskSwitcherRight` | `"B"` | 切换界面中：方向右键 |
 
 绑定到 `LeftTrigger` / `RightTrigger` 时按模拟量阈值触发（带回滞）；绑定到按键时按下即触发、松开即释放。
 
@@ -92,6 +108,8 @@
 | `TriggerPressThreshold` | `128` | 扳机值（0–255）达到多少时按下鼠标键 |
 | `TriggerReleaseThreshold` | `90` | 扳机值回落到多少时松开鼠标键（应小于等于按下阈值） |
 | `MaxScrollNotchesPerSec` | `12` | 滚轮摇杆推到底时的基准滚动速度（格/秒，1 格 = 滚轮 120 单位），实际速度 = 该值 × 对应摇杆的灵敏度 |
+| `TaskSwitcherLongPressMs` | `500` | 任务切换键需要按住多久才打开 Alt+Tab 界面（毫秒） |
+| `TaskSwitcherStickThreshold` | `0.5` | 切换界面中右摇杆摆动多大算一次方向输入（0–1）；每次拨动一格，需回中（低于阈值一半）后才能再拨 |
 | `PollIntervalMs` | `4` | 手柄轮询间隔（毫秒） |
 | `ControllerSlot` | `0` | 读取的 XInput 槽位（0–3） |
 

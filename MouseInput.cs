@@ -2,10 +2,12 @@ using System.Runtime.InteropServices;
 
 namespace ControllerMouse;
 
-/// <summary>Injects mouse events through SendInput.</summary>
+/// <summary>Injects mouse and keyboard events through SendInput.</summary>
 internal static class MouseInput
 {
     private const uint INPUT_MOUSE = 0;
+    private const uint INPUT_KEYBOARD = 1;
+
     private const uint MOUSEEVENTF_MOVE = 0x0001;
     private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
     private const uint MOUSEEVENTF_LEFTUP = 0x0004;
@@ -15,6 +17,9 @@ internal static class MouseInput
     private const uint MOUSEEVENTF_XUP = 0x0100;
     private const uint MOUSEEVENTF_WHEEL = 0x0800;
 
+    private const uint KEYEVENTF_KEYUP = 0x0002;
+    private const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
+
     public const int WHEEL_DELTA = 120;
 
     /// <summary>XButton1: the "Back" side button on most mice / browsers.</summary>
@@ -23,14 +28,33 @@ internal static class MouseInput
     /// <summary>XButton2: the "Forward" side button.</summary>
     public const uint XBUTTON2 = 0x0002;
 
+    // Virtual-key codes.
+    public const ushort VK_LMENU = 0xA4; // left Alt
+    public const ushort VK_TAB = 0x09;
+    public const ushort VK_ESCAPE = 0x1B;
+    public const ushort VK_LEFT = 0x25;
+    public const ushort VK_UP = 0x26;
+    public const ushort VK_RIGHT = 0x27;
+    public const ushort VK_DOWN = 0x28;
+
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
+    [DllImport("user32.dll")]
+    private static extern uint MapVirtualKey(uint uCode, uint uMapType);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct INPUT
     {
         public uint type;
-        public MOUSEINPUT mi;
+        public INPUTUNION u;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct INPUTUNION
+    {
+        [FieldOffset(0)] public MOUSEINPUT mi;
+        [FieldOffset(0)] public KEYBDINPUT ki;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -44,30 +68,79 @@ internal static class MouseInput
         public IntPtr dwExtraInfo;
     }
 
-    private static void Send(int dx, int dy, uint mouseData, uint flags)
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort wVk;
+        public ushort wScan;
+        public uint dwFlags;
+        public uint time;
+        public IntPtr dwExtraInfo;
+    }
+
+    private static void SendMouse(int dx, int dy, uint mouseData, uint flags)
     {
         var input = new INPUT
         {
             type = INPUT_MOUSE,
-            mi = new MOUSEINPUT
+            u = new INPUTUNION
             {
-                dx = dx,
-                dy = dy,
-                mouseData = mouseData,
-                dwFlags = flags,
-                time = 0,
-                dwExtraInfo = IntPtr.Zero,
+                mi = new MOUSEINPUT
+                {
+                    dx = dx,
+                    dy = dy,
+                    mouseData = mouseData,
+                    dwFlags = flags,
+                    time = 0,
+                    dwExtraInfo = IntPtr.Zero,
+                },
             },
         };
         SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>());
     }
 
-    public static void MoveBy(int dx, int dy) => Send(dx, dy, 0, MOUSEEVENTF_MOVE);
-    public static void LeftDown() => Send(0, 0, 0, MOUSEEVENTF_LEFTDOWN);
-    public static void LeftUp() => Send(0, 0, 0, MOUSEEVENTF_LEFTUP);
-    public static void RightDown() => Send(0, 0, 0, MOUSEEVENTF_RIGHTDOWN);
-    public static void RightUp() => Send(0, 0, 0, MOUSEEVENTF_RIGHTUP);
-    public static void XButtonDown(uint xButton) => Send(0, 0, xButton, MOUSEEVENTF_XDOWN);
-    public static void XButtonUp(uint xButton) => Send(0, 0, xButton, MOUSEEVENTF_XUP);
-    public static void Wheel(int delta) => Send(0, 0, unchecked((uint)delta), MOUSEEVENTF_WHEEL);
+    private static void SendKey(ushort vk, bool down, bool extended = false)
+    {
+        uint flags = down ? 0u : KEYEVENTF_KEYUP;
+        if (extended)
+        {
+            // Arrow keys etc. must carry the extended-key flag, otherwise the system
+            // treats them as numpad keys (the Alt+Tab switcher then ignores Up/Down).
+            flags |= KEYEVENTF_EXTENDEDKEY;
+        }
+
+        var input = new INPUT
+        {
+            type = INPUT_KEYBOARD,
+            u = new INPUTUNION
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = vk,
+                    wScan = (ushort)MapVirtualKey(vk, 0),
+                    dwFlags = flags,
+                    time = 0,
+                    dwExtraInfo = IntPtr.Zero,
+                },
+            },
+        };
+        SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>());
+    }
+
+    public static void MoveBy(int dx, int dy) => SendMouse(dx, dy, 0, MOUSEEVENTF_MOVE);
+    public static void LeftDown() => SendMouse(0, 0, 0, MOUSEEVENTF_LEFTDOWN);
+    public static void LeftUp() => SendMouse(0, 0, 0, MOUSEEVENTF_LEFTUP);
+    public static void RightDown() => SendMouse(0, 0, 0, MOUSEEVENTF_RIGHTDOWN);
+    public static void RightUp() => SendMouse(0, 0, 0, MOUSEEVENTF_RIGHTUP);
+    public static void XButtonDown(uint xButton) => SendMouse(0, 0, xButton, MOUSEEVENTF_XDOWN);
+    public static void XButtonUp(uint xButton) => SendMouse(0, 0, xButton, MOUSEEVENTF_XUP);
+    public static void Wheel(int delta) => SendMouse(0, 0, unchecked((uint)delta), MOUSEEVENTF_WHEEL);
+
+    public static void KeyDown(ushort vk) => SendKey(vk, true);
+    public static void KeyUp(ushort vk) => SendKey(vk, false);
+    public static void TapKey(ushort vk, bool extended = false)
+    {
+        SendKey(vk, true, extended);
+        SendKey(vk, false, extended);
+    }
 }

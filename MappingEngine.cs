@@ -16,6 +16,15 @@ internal sealed class MappingEngine
         Forward = 3,
     }
 
+    private enum SwitchDir
+    {
+        None,
+        Up,
+        Down,
+        Left,
+        Right,
+    }
+
     private readonly Settings _settings;
     private readonly MappingSettings _map;
 
@@ -25,6 +34,15 @@ internal sealed class MappingEngine
     private double _scrollAcc;
 
     private readonly bool[] _down = new bool[4];
+    private bool _escDown;
+
+    // Task switcher (hold button -> Alt+Tab, face buttons -> arrow keys).
+    private bool _switcherActive;
+    private double _switcherHoldTime;
+    private bool _swHeldPrev;
+    private readonly bool[] _swButtons = new bool[5]; // indexed by (int)SwitchDir
+    private SwitchDir _swDir = SwitchDir.None;
+    private bool _swFired;
 
     public MappingEngine(Settings settings)
     {
@@ -40,6 +58,37 @@ internal sealed class MappingEngine
 
     public void Update(in XInputGamepad pad, double dtSeconds)
     {
+        bool switcherHeld = IsSwitcherButtonPressed(in pad);
+        _swHeldPrev = switcherHeld;
+
+        if (_switcherActive)
+        {
+            if (switcherHeld)
+            {
+                TrackTaskSwitcherStick(pad.sThumbRX, pad.sThumbRY);
+                TrackTaskSwitcherButtons(in pad);
+            }
+            else
+            {
+                EndTaskSwitcher();
+            }
+            return;
+        }
+
+        if (switcherHeld && _map.TaskSwitcherButton != ClickSource.None)
+        {
+            _switcherHoldTime += dtSeconds;
+            if (_switcherHoldTime >= _settings.TaskSwitcherLongPressMs / 1000.0)
+            {
+                BeginTaskSwitcher();
+                return;
+            }
+        }
+        else
+        {
+            _switcherHoldTime = 0;
+        }
+
         if (_map.CursorStick == StickMapping.Left)
         {
             UpdateCursor(pad.sThumbLX, pad.sThumbLY, dtSeconds);
@@ -56,11 +105,36 @@ internal sealed class MappingEngine
         UpdateClick(in pad, _map.RightClick, MouseAction.Right);
         UpdateClick(in pad, _map.BackButton, MouseAction.Back);
         UpdateClick(in pad, _map.ForwardButton, MouseAction.Forward);
+        UpdateEsc(in pad);
     }
 
-    /// <summary>Releases any held mouse buttons and clears accumulated motion.</summary>
+    private void UpdateEsc(in XInputGamepad pad)
+    {
+        bool pressed = IsPressed(in pad, _map.EscButton);
+        if (pressed == _escDown)
+        {
+            return;
+        }
+        _escDown = pressed;
+        if (pressed)
+        {
+            MouseInput.TapKey(MouseInput.VK_ESCAPE);
+        }
+    }
+
+    /// <summary>Releases any held mouse buttons / Alt key and clears accumulated motion.</summary>
     public void Reset()
     {
+        if (_switcherActive)
+        {
+            EndTaskSwitcher();
+        }
+        _switcherHoldTime = 0;
+        _swHeldPrev = false;
+        _swDir = SwitchDir.None;
+        _swFired = false;
+        _escDown = false;
+
         for (int i = 0; i < _down.Length; i++)
         {
             if (_down[i])
@@ -73,6 +147,159 @@ internal sealed class MappingEngine
         _moveAccY = 0;
         _scrollAcc = 0;
     }
+
+    private void BeginTaskSwitcher()
+    {
+        // Swallow any held mouse buttons before taking over the screen.
+        for (int i = 0; i < _down.Length; i++)
+        {
+            if (_down[i])
+            {
+                _down[i] = false;
+                SendButton((MouseAction)i, false);
+            }
+        }
+        _moveAccX = 0;
+        _moveAccY = 0;
+        _scrollAcc = 0;
+
+        // Hold Alt and tap Tab once: opens the task switcher and keeps it open while Alt is down.
+        MouseInput.KeyDown(MouseInput.VK_LMENU);
+        MouseInput.TapKey(MouseInput.VK_TAB);
+
+        _switcherActive = true;
+        Array.Clear(_swButtons);
+        _swDir = SwitchDir.None;
+        _swFired = false;
+        DebugLog.Write("switch open");
+    }
+
+    private void EndTaskSwitcher()
+    {
+        if (!_switcherActive)
+        {
+            return;
+        }
+        // Releasing Alt commits the selection and closes the switcher.
+        MouseInput.KeyUp(MouseInput.VK_LMENU);
+        _switcherActive = false;
+        Array.Clear(_swButtons);
+        _swDir = SwitchDir.None;
+        _swFired = false;
+        DebugLog.Write("switch close");
+    }
+
+    private bool IsSwitcherButtonPressed(in XInputGamepad pad)
+    {
+        switch (_map.TaskSwitcherButton)
+        {
+            case ClickSource.None:
+                return false;
+            case ClickSource.LeftTrigger:
+                return TriggerPressed(pad.bLeftTrigger, _swHeldPrev);
+            case ClickSource.RightTrigger:
+                return TriggerPressed(pad.bRightTrigger, _swHeldPrev);
+            default:
+                return (pad.wButtons & ButtonMask(_map.TaskSwitcherButton)) != 0;
+        }
+    }
+
+    private void TrackTaskSwitcherStick(short rawX, short rawY)
+    {
+        double nx = rawX / 32768.0;
+        double ny = rawY / 32768.0;
+        double threshold = _settings.TaskSwitcherStickThreshold;
+        double magnitude = Math.Max(Math.Abs(nx), Math.Abs(ny));
+
+        // Latch with hysteresis: one arrow press per stick push, re-armed only after
+        // the stick drops well below the trigger threshold (half of it). Holding a
+        // direction never auto-repeats because the Alt+Tab grid wraps around.
+        double rearm = threshold * 0.5;
+        if (_swFired)
+        {
+            if (magnitude < rearm)
+            {
+                _swFired = false;
+                _swDir = SwitchDir.None;
+            }
+            return;
+        }
+
+        if (magnitude <= threshold)
+        {
+            return;
+        }
+
+        SwitchDir dir;
+        double ax = Math.Abs(nx);
+        double ay = Math.Abs(ny);
+        if (ax >= ay)
+        {
+            dir = nx > 0 ? SwitchDir.Right : SwitchDir.Left;
+        }
+        else
+        {
+            dir = ny > 0 ? SwitchDir.Up : SwitchDir.Down;
+        }
+
+        _swFired = true;
+        _swDir = dir;
+        DebugLog.Write($"switch fire dir={dir} rx={rawX} ry={rawY}");
+        SendArrow(dir);
+    }
+
+    private void TrackTaskSwitcherButtons(in XInputGamepad pad)
+    {
+        // Digital face buttons instead of the analog stick: one arrow press per button
+        // press, no drift/noise, and the normal mouse/Back/Forward bindings on these
+        // buttons stay suppressed while the switcher is open (Update returns early).
+        UpdateSwitchButton(in pad, _map.TaskSwitcherUp, SwitchDir.Up);
+        UpdateSwitchButton(in pad, _map.TaskSwitcherDown, SwitchDir.Down);
+        UpdateSwitchButton(in pad, _map.TaskSwitcherLeft, SwitchDir.Left);
+        UpdateSwitchButton(in pad, _map.TaskSwitcherRight, SwitchDir.Right);
+    }
+
+    private void UpdateSwitchButton(in XInputGamepad pad, ClickSource source, SwitchDir dir)
+    {
+        int i = (int)dir;
+        bool pressed = IsPressed(in pad, source);
+        if (pressed == _swButtons[i])
+        {
+            return;
+        }
+        _swButtons[i] = pressed;
+        if (pressed)
+        {
+            DebugLog.Write($"switch fire dir={dir} (button)");
+            SendArrow(dir);
+        }
+    }
+
+    private static void SendArrow(SwitchDir dir)
+    {
+        // Alt is already held down by the switcher itself. Arrow keys are extended keys,
+        // so they are sent with KEYEVENTF_EXTENDEDKEY (TapKey(..., extended: true)).
+        ushort vk = dir switch
+        {
+            SwitchDir.Up => MouseInput.VK_UP,
+            SwitchDir.Down => MouseInput.VK_DOWN,
+            SwitchDir.Left => MouseInput.VK_LEFT,
+            SwitchDir.Right => MouseInput.VK_RIGHT,
+            _ => 0,
+        };
+        if (vk != 0)
+        {
+            MouseInput.TapKey(vk, extended: true);
+        }
+    }
+
+    private bool IsPressed(in XInputGamepad pad, ClickSource source) => source switch
+    {
+        ClickSource.None => false,
+        ClickSource.LeftTrigger => pad.bLeftTrigger >= _settings.TriggerPressThreshold,
+        ClickSource.RightTrigger => pad.bRightTrigger >= _settings.TriggerPressThreshold,
+        _ => (pad.wButtons & ButtonMask(source)) != 0,
+    };
 
     private void UpdateCursor(short rawX, short rawY, double dt)
     {

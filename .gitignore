@@ -6,3 +6,4 @@ probe/obj/
 probe/*.txt
 *.user
 .vs/
+debug.log

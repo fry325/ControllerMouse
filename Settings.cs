@@ -50,6 +50,22 @@ public sealed class MappingSettings
 
     /// <summary>Input that acts as the mouse Forward button (XButton2, browser forward).</summary>
     public ClickSource ForwardButton { get; set; } = ClickSource.X;
+
+    /// <summary>
+    /// Input that, when held for <see cref="Settings.TaskSwitcherLongPressMs"/>, opens the Alt+Tab task switcher
+    /// ("None" disables). While held, X/Y/A/B act as arrow keys to move the selection.
+    /// </summary>
+    public ClickSource TaskSwitcherButton { get; set; } = ClickSource.LeftShoulder;
+
+    /// <summary>Input that acts as the keyboard Esc key, e.g. to exit fullscreen video ("None" disables).</summary>
+    public ClickSource EscButton { get; set; } = ClickSource.Back;
+
+    // Face-button layout mirrors the keyboard arrow keys: Y=up, A=down, X=left, B=right.
+    // Used only while the task switcher (Alt+Tab) is open.
+    public ClickSource TaskSwitcherUp { get; set; } = ClickSource.Y;
+    public ClickSource TaskSwitcherDown { get; set; } = ClickSource.A;
+    public ClickSource TaskSwitcherLeft { get; set; } = ClickSource.X;
+    public ClickSource TaskSwitcherRight { get; set; } = ClickSource.B;
 }
 
 public sealed class Settings
@@ -81,11 +97,20 @@ public sealed class Settings
     /// <summary>Scroll speed at full scroll-stick deflection, in wheel notches (120 units) per second.</summary>
     public double MaxScrollNotchesPerSec { get; set; } = 12;
 
+    /// <summary>Hold time in milliseconds before the task switcher opens.</summary>
+    public int TaskSwitcherLongPressMs { get; set; } = 500;
+
+    /// <summary>Right-stick deflection (0..1) needed to move the selection in the task switcher.</summary>
+    public double TaskSwitcherStickThreshold { get; set; } = 0.5;
+
     /// <summary>Gamepad polling interval in milliseconds.</summary>
     public int PollIntervalMs { get; set; } = 4;
 
     /// <summary>XInput slot (0..3) to read.</summary>
     public uint ControllerSlot { get; set; } = 0;
+
+    /// <summary>When true, writes a diagnostic log (debug.log next to the exe).</summary>
+    public bool DebugLog { get; set; } = false;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -157,6 +182,15 @@ public sealed class Settings
         if (!Enum.IsDefined(Mapping.RightClick)) Mapping.RightClick = ClickSource.RightTrigger;
         if (!Enum.IsDefined(Mapping.BackButton)) Mapping.BackButton = ClickSource.B;
         if (!Enum.IsDefined(Mapping.ForwardButton)) Mapping.ForwardButton = ClickSource.X;
+        if (!Enum.IsDefined(Mapping.TaskSwitcherButton)) Mapping.TaskSwitcherButton = ClickSource.LeftShoulder;
+        if (!Enum.IsDefined(Mapping.EscButton)) Mapping.EscButton = ClickSource.Back;
+        if (!Enum.IsDefined(Mapping.TaskSwitcherUp)) Mapping.TaskSwitcherUp = ClickSource.Y;
+        if (!Enum.IsDefined(Mapping.TaskSwitcherDown)) Mapping.TaskSwitcherDown = ClickSource.A;
+        if (!Enum.IsDefined(Mapping.TaskSwitcherLeft)) Mapping.TaskSwitcherLeft = ClickSource.X;
+        if (!Enum.IsDefined(Mapping.TaskSwitcherRight)) Mapping.TaskSwitcherRight = ClickSource.B;
+
+        TaskSwitcherLongPressMs = Math.Clamp(TaskSwitcherLongPressMs, 100, 3000);
+        TaskSwitcherStickThreshold = Math.Clamp(TaskSwitcherStickThreshold, 0.2, 0.95);
 
         Deadzone = Math.Clamp(Deadzone, 0.0, 0.9);
         CurveExponent = Math.Clamp(CurveExponent, 1.0, 4.0);

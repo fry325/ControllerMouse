@@ -24,6 +24,7 @@ internal sealed class TrayApp : ApplicationContext
     public TrayApp()
     {
         _settings = Settings.Load(Settings.DefaultPath);
+        DebugLog.Enabled = _settings.DebugLog;
         _engine = new MappingEngine(_settings);
 
         _pauseItem = new ToolStripMenuItem("暂停映射", null, (_, _) => TogglePause());

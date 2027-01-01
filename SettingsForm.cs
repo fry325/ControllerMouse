@@ -309,7 +309,9 @@ internal sealed class SettingsForm : Form
         }
 
         // Modifier combos
-        table.Controls.Add(new Label { Text = "L2 修饰组合（按住修饰键时）", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) }, 0, rowIndex);
+        var combosHeader = new Label { Text = "L2 修饰组合（按住修饰键时）", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        table.Controls.Add(combosHeader, 0, rowIndex);
+        table.SetColumnSpan(combosHeader, 2);
         rowIndex++;
 
         var comboNames = new (string Face, string Label)[]
@@ -323,7 +325,7 @@ internal sealed class SettingsForm : Form
         {
             table.Controls.Add(new Label { Text = lab, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
             var box = new RecorderBox { Width = 190 };
-            var clearBtn = new Button { Text = "清除", Width = 60, Height = 26 };
+            var clearBtn = new Button { Text = "清除", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(50, 26), Margin = new Padding(4, 2, 0, 0) };
             clearBtn.Click += (_, _) => box.SetCombo("");
             var flow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0), WrapContents = false };
             flow.Controls.Add(box);

@@ -273,8 +273,8 @@ internal sealed class SettingsForm : Form
             Padding = new Padding(8),
         };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 185)); // button
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 350)); // action editor
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 350)); // hold action editor
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 385)); // action editor
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 385)); // hold action editor
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));  // hold ms
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));  // repeat
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -446,9 +446,9 @@ internal sealed class SettingsForm : Form
     {
         var editor = new ActionEditor();
         var panel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 0, 3) };
-        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
+        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
         combo.Items.AddRange(UiActionNames);
-        var keyBox = new RecorderBox { Width = 142, Margin = new Padding(4, 0, 0, 0), Visible = false };
+        var keyBox = new RecorderBox { Width = 150, Margin = new Padding(4, 0, 0, 0), Visible = false };
         combo.SelectedIndexChanged += (_, _) =>
         {
             keyBox.Visible = combo.SelectedIndex == (int)UiAction.Key;

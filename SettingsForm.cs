@@ -319,24 +319,19 @@ internal sealed class SettingsForm : Form
             ("X", "L2 + □ (X/Square)"),
             ("Y", "L2 + △ (Y/Triangle)"),
         };
-        int comboStart = rowIndex;
-        int ci = 0;
         foreach (var (face, lab) in comboNames)
         {
-            int col = (ci % 2) * 2;
-            table.Controls.Add(new Label { Text = lab, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, col, rowIndex);
+            table.Controls.Add(new Label { Text = lab, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
             var box = new RecorderBox { Width = 190 };
-            var clearBtn = new Button { Text = "清除", Width = 55, Height = 26 };
+            var clearBtn = new Button { Text = "清除", Width = 60, Height = 26 };
             clearBtn.Click += (_, _) => box.SetCombo("");
             var flow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0), WrapContents = false };
             flow.Controls.Add(box);
             flow.Controls.Add(clearBtn);
-            table.Controls.Add(flow, col + 1, rowIndex);
+            table.Controls.Add(flow, 1, rowIndex);
             _comboBoxes[face] = box;
-            ci++;
-            if (ci % 2 == 0) rowIndex++;
+            rowIndex++;
         }
-        if (ci % 2 != 0) rowIndex++;
 
         scroll.Controls.Add(table);
         bindingsPage.Controls.Add(scroll);

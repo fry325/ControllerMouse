@@ -16,6 +16,8 @@ internal sealed class TrayApp : ApplicationContext
     private volatile bool _paused;
     private volatile bool _connected;
     private volatile bool _running = true;
+    private volatile bool _xboxConnected;
+    private volatile bool _dualSenseConnected;
 
     [DllImport("winmm.dll")]
     private static extern uint timeBeginPeriod(uint uMilliseconds);
@@ -113,7 +115,8 @@ internal sealed class TrayApp : ApplicationContext
             ApplySettings,
             () => _paused,
             SetPaused,
-            ExitApp);
+            ExitApp,
+            () => (_xboxConnected, _dualSenseConnected));
         _settingsForm.FormClosed += (_, _) => _settingsForm = null;
         _settingsForm.Show();
         _settingsForm.Activate();
@@ -167,6 +170,8 @@ internal sealed class TrayApp : ApplicationContext
                 uint result = XInputApi.XInputGetState(_settings.ControllerSlot, ref state);
                 bool xboxConnected = result == XInputApi.ErrorSuccess;
                 bool dsConnected = _dualSense?.Connected ?? false;
+                _xboxConnected = xboxConnected;
+                _dualSenseConnected = dsConnected;
                 bool connected = xboxConnected || dsConnected;
 
                 if (connected != _connected)

@@ -30,6 +30,7 @@ internal sealed class SettingsForm : Form
         "窗口最大化/还原", "窗口最小化",
     };
 
+    // Labels when both controller types are connected (or none detected yet).
     private static readonly Dictionary<string, string> ButtonLabels = new()
     {
         ["A"] = "A / ✕ (Cross)",
@@ -51,6 +52,57 @@ internal sealed class SettingsForm : Form
         ["Touchpad"] = "触摸板按压",
         ["Mute"] = "静音键",
     };
+
+    private static readonly Dictionary<string, string> XboxLabels = new()
+    {
+        ["A"] = "A 键",
+        ["B"] = "B 键",
+        ["X"] = "X 键",
+        ["Y"] = "Y 键",
+        ["LeftShoulder"] = "LB（左肩键）",
+        ["RightShoulder"] = "RB（右肩键）",
+        ["LeftTrigger"] = "LT（左扳机）",
+        ["RightTrigger"] = "RT（右扳机）",
+        ["LeftThumb"] = "L3（按下左摇杆）",
+        ["RightThumb"] = "R3（按下右摇杆）",
+        ["Back"] = "视图键 (View ⧉)",
+        ["Start"] = "Menu (☰)",
+        ["DPadUp"] = "十字键 上",
+        ["DPadDown"] = "十字键 下",
+        ["DPadLeft"] = "十字键 左",
+        ["DPadRight"] = "十字键 右",
+        ["Touchpad"] = "触摸板按压",
+        ["Mute"] = "静音键",
+    };
+
+    private static readonly Dictionary<string, string> PsLabels = new()
+    {
+        ["A"] = "✕（Cross）",
+        ["B"] = "○（Circle）",
+        ["X"] = "□（Square）",
+        ["Y"] = "△（Triangle）",
+        ["LeftShoulder"] = "L1（左肩键）",
+        ["RightShoulder"] = "R1（右肩键）",
+        ["LeftTrigger"] = "L2（左扳机）",
+        ["RightTrigger"] = "R2（右扳机）",
+        ["LeftThumb"] = "L3（按下左摇杆）",
+        ["RightThumb"] = "R3（按下右摇杆）",
+        ["Back"] = "Create 键",
+        ["Start"] = "Options (≡)",
+        ["DPadUp"] = "十字键 上",
+        ["DPadDown"] = "十字键 下",
+        ["DPadLeft"] = "十字键 左",
+        ["DPadRight"] = "十字键 右",
+        ["Touchpad"] = "触摸板按压",
+        ["Mute"] = "静音键",
+    };
+
+    private enum ControllerMode
+    {
+        Both,
+        Xbox,
+        PlayStation,
+    }
 
     private sealed class RecorderBox : TextBox
     {
@@ -205,6 +257,7 @@ internal sealed class SettingsForm : Form
     private sealed class BindingRow
     {
         public string Name = "";
+        public Label Label = null!;
         public ActionEditor Action = null!;
         public ActionEditor Hold = null!;
         public NumericUpDown HoldMs = null!;
@@ -217,6 +270,9 @@ internal sealed class SettingsForm : Form
     private readonly Action<bool> _setPaused;
     private readonly Func<bool> _isPaused;
     private readonly Action _exit;
+    private readonly Func<(bool Xbox, bool PlayStation)> _connectionProvider;
+    private ControllerMode _mode = ControllerMode.Both;
+    private System.Windows.Forms.Timer? _modeTimer;
 
     private readonly List<BindingRow> _rows = new();
     private readonly Dictionary<string, RecorderBox> _comboBoxes = new();
@@ -235,7 +291,8 @@ internal sealed class SettingsForm : Form
         Action<Settings> onApplied,
         Func<bool> isPaused,
         Action<bool> setPaused,
-        Action exit)
+        Action exit,
+        Func<(bool Xbox, bool PlayStation)> connectionProvider)
     {
         _settings = settings;
         _path = path;
@@ -243,6 +300,7 @@ internal sealed class SettingsForm : Form
         _isPaused = isPaused;
         _setPaused = setPaused;
         _exit = exit;
+        _connectionProvider = connectionProvider;
 
         Text = "ControllerMouse 设置";
         Icon = TrayApp.LoadAppIcon(new Size(32, 32));
@@ -256,8 +314,59 @@ internal sealed class SettingsForm : Form
 
         BuildUi();
         PopulateFromSettings(_settings);
+        RefreshControllerMode();
 
-        FormClosed += (_, _) => { };
+        _modeTimer = new System.Windows.Forms.Timer { Interval = 1000 };
+        _modeTimer.Tick += (_, _) => RefreshControllerMode();
+        _modeTimer.Start();
+
+        FormClosed += (_, _) =>
+        {
+            _modeTimer?.Stop();
+            _modeTimer?.Dispose();
+            _modeTimer = null;
+        };
+    }
+
+    /// <summary>Shows only the button names of the connected controller type (both when ambiguous).</summary>
+    private void RefreshControllerMode()
+    {
+        var (xbox, ps) = _connectionProvider();
+        ControllerMode mode = xbox && !ps ? ControllerMode.Xbox
+            : ps && !xbox ? ControllerMode.PlayStation
+            : ControllerMode.Both;
+        if (mode == _mode && _rows.Count > 0 && _rows[0].Label.Text == LabelFor("A"))
+        {
+            return;
+        }
+        _mode = mode;
+        ApplyControllerLabels();
+    }
+
+    private string LabelFor(string name)
+    {
+        var dict = _mode switch
+        {
+            ControllerMode.Xbox => XboxLabels,
+            ControllerMode.PlayStation => PsLabels,
+            _ => ButtonLabels,
+        };
+        return dict.TryGetValue(name, out var text) ? text : name;
+    }
+
+    private void ApplyControllerLabels()
+    {
+        bool showDualSenseOnlyRows = _mode != ControllerMode.Xbox;
+        foreach (var row in _rows)
+        {
+            row.Label.Text = LabelFor(row.Name);
+            bool visible = showDualSenseOnlyRows || (row.Name != "Touchpad" && row.Name != "Mute");
+            row.Label.Visible = visible;
+            row.Action.Panel.Visible = visible;
+            row.Hold.Panel.Visible = visible;
+            row.HoldMs.Visible = visible;
+            row.Repeat.Visible = visible;
+        }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -299,7 +408,8 @@ internal sealed class SettingsForm : Form
         foreach (var name in Settings.ButtonNames)
         {
             var row = new BindingRow { Name = name };
-            table.Controls.Add(new Label { Text = ButtonLabels.TryGetValue(name, out var label) ? label : name, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
+            row.Label = new Label { Text = ButtonLabels.TryGetValue(name, out var label) ? label : name, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) };
+            table.Controls.Add(row.Label, 0, rowIndex);
 
             row.Action = CreateActionEditor();
             table.Controls.Add(row.Action.Panel, 1, rowIndex);

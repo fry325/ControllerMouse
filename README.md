@@ -1,6 +1,12 @@
 # ControllerMouse——用手柄彻底取代鼠标键盘，方便你躺在沙发椅都能操作Windows电脑的小工具
 
+<p align="center">
+  <img src="app_256.png" width="110" alt="ControllerMouse 图标" />
+</p>
+
 手柄按键可以控制鼠标光标和常用系统动作，手柄麦克风唤起Windows语音识别输入。推荐使用自带麦克风的**PS5 DualSense 手柄（USB）**，同时支持 **Xbox 手柄（XInput）**。带图形设置窗口，每个按键的映射都可以自由修改。
+
+![ControllerMouse 设置窗口](docs/settings-window.png)
 
 ## 默认映射（Xbox / DualSense）
 

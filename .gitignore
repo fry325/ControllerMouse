@@ -7,3 +7,4 @@ probe/*.txt
 *.user
 .vs/
 debug.log
+.mcp.json

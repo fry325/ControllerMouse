@@ -157,7 +157,7 @@ public sealed class Settings
     public double MaxScrollNotchesPerSec { get; set; } = 12;
 
     /// <summary>Right-stick deflection (0..1) needed to move the selection in the task switcher.</summary>
-    public double TaskSwitcherStickThreshold { get; set; } = 0.5;
+    public double TaskSwitcherStickThreshold { get; set; } = 0.2;
 
     /// <summary>Hold time in milliseconds before Backspace starts auto-repeating.</summary>
     public int BackspaceRepeatDelayMs { get; set; } = 400;
@@ -218,16 +218,16 @@ public sealed class Settings
     public static Dictionary<string, string> DefaultModifierCombos() => new()
     {
         ["A"] = Actions.None,
-        ["B"] = "Key:Alt+F4",  // L2 + ○ (cross/non-Xbox B position) -> close window
-        ["X"] = Actions.None,
-        ["Y"] = "Key:Ctrl+F4", // L2 + △ -> close tab
+        ["B"] = "Key:Shift+2", // L2 + ○/B
+        ["X"] = "Key:Win",     // L2 + □/X -> Windows key
+        ["Y"] = "Key:Ctrl+F4", // L2 + △/Y -> close tab
     };
 
     public static Dictionary<string, string> DefaultTouchSwipes() => new()
     {
         ["SwipeUp"] = Actions.WindowMaximizeToggle,  // L2 + swipe up -> maximize / restore
         ["SwipeDown"] = Actions.WindowMinimize,      // L2 + swipe down -> minimize
-        ["SwipeLeft"] = Actions.None,
+        ["SwipeLeft"] = "Key:Alt+F4",                // L2 + swipe left -> close window
         ["SwipeRight"] = Actions.None,
     };
 

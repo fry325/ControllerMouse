@@ -79,6 +79,8 @@ public static class KeyCombo
         Add("RBracket", 0xDD);
         Add("Backslash", 0xDC);
         Add("Backtick", 0xC0);
+        // Standalone Windows key (also usable as a modifier elsewhere in the combo).
+        Add("Win", VK_LWIN);
         return d;
     }
 
@@ -102,6 +104,7 @@ public static class KeyCombo
                 parsed.ModifierNames.Add(m.Name);
             }
         }
+        // (The last token may itself be "Win" as a standalone key — handled by the Keys table.)
 
         string keyName = parts[^1];
         if (!Keys.TryGetValue(keyName, out var k)) return false;

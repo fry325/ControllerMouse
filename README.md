@@ -20,10 +20,12 @@
 | 按下右摇杆 R3 | Ctrl+V（粘贴） |
 | 点按 L1 / LB | 快速 Alt+Tab（直接切到上一个窗口） |
 | 长按 L1 / LB (0.5 秒) | 打开 Alt+Tab 任务切换面板；按住期间右摇杆上下左右摆动（或 Y/A/X/B）= 方向键，每推一次走一格、回中才能再推；松开 L1 = 确认切换。面板打开期间鼠标/滚轮/点击/键盘映射全部暂停 |
-| 按住 L2 / LT（修饰键）+ ○ / B | Alt+F4（关闭窗口） |
+| 按住 L2 / LT（修饰键）+ ○ / B | Shift+2（`@`） |
+| 按住 L2 / LT（修饰键）+ □ / X | Win 键（打开开始菜单） |
 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4（关闭标签页） |
 | 按住 L2 / LT + 触摸板上滑（DualSense） | 当前窗口最大化 / 还原（切换） |
 | 按住 L2 / LT + 触摸板下滑（DualSense） | 当前窗口最小化 |
+| 按住 L2 / LT + 触摸板左滑（DualSense） | Alt+F4（关闭窗口） |
 | 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H） |
 | 十字键 上 / 下 / 左 / 右 | 键盘方向键 ↑ / ↓ / ← / →（按住连发，像键盘按住方向键） |
 
@@ -120,14 +122,14 @@
   },
   "ModifierCombos": {
     "A": "None",
-    "B": "Key:Alt+F4",
-    "X": "None",
+    "B": "Key:Shift+2",
+    "X": "Key:Win",
     "Y": "Key:Ctrl+F4"
   },
   "TouchSwipes": {
     "SwipeUp": "Window:MaximizeToggle",
     "SwipeDown": "Window:Minimize",
-    "SwipeLeft": "None",
+    "SwipeLeft": "Key:Alt+F4",
     "SwipeRight": "None"
   },
   "Deadzone": 0.15,
@@ -138,7 +140,7 @@
   "TriggerPressThreshold": 128,
   "TriggerReleaseThreshold": 90,
   "MaxScrollNotchesPerSec": 12,
-  "TaskSwitcherStickThreshold": 0.5,
+  "TaskSwitcherStickThreshold": 0.2,
   "BackspaceRepeatDelayMs": 400,
   "BackspaceRepeatMs": 50,
   "PollIntervalMs": 4,
@@ -156,14 +158,14 @@
 | `"None"` | 不映射 |
 | `"Mouse:Left"` `"Mouse:Right"` `"Mouse:Middle"` `"Mouse:Back"` `"Mouse:Forward"` | 鼠标键（按下手柄键=按下鼠标键，松开=松开，可拖拽） |
 | `"Wheel:Up"` `"Wheel:Down"` | 滚轮滚一格 |
-| `"Key:Enter"` `"Key:Esc"` `"Key:F4"` `"Key:Ctrl+C"` `"Key:Alt+F4"` `"Key:Ctrl+Shift+T"` … | 键盘按键或快捷键（按下时发一次） |
+| `"Key:Enter"` `"Key:Esc"` `"Key:F4"` `"Key:Win"` `"Key:Ctrl+C"` `"Key:Alt+F4"` `"Key:Win+Ctrl+Left"` … | 键盘按键或快捷键（按下时发一次）；单独的 `Key:Win` 为 Win 键 |
 | `"Special:Voice"` | 开关 Windows 语音键入（Win+H） |
 | `"Special:TaskSwitcher"` | 打开 Alt+Tab 任务切换面板（配合长按动作；松开触发键 = 确认） |
 | `"Special:Modifier"` | 修饰键：按住时面键 A/B/X/Y 改走 `ModifierCombos` |
 | `"Window:MaximizeToggle"` | 当前前台窗口最大化 / 还原（切换） |
 | `"Window:Minimize"` | 当前前台窗口最小化 |
 
-支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
+支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Win`（单独作主键）、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
 
 ### 其他字段
 
@@ -178,7 +180,7 @@
 | `LeftStickSensitivity` / `RightStickSensitivity` | `1.6` | 左右摇杆灵敏度倍率（作用于摇杆当前负责的功能） |
 | `TriggerPressThreshold` / `TriggerReleaseThreshold` | `128` / `90` | 扳机（LT/RT）按下 / 松开阈值（0–255，回滞防抖） |
 | `MaxScrollNotchesPerSec` | `12` | 滚轮摇杆推到底的基准滚动速度（格/秒），实际速度 = 该值 × 对应摇杆的灵敏度 |
-| `TaskSwitcherStickThreshold` | `0.5` | 切换面板中右摇杆摆动多大算一次方向输入（0–1）；每次拨动一格，需回中（低于阈值一半）后才能再拨 |
+| `TaskSwitcherStickThreshold` | `0.2` | 切换面板中右摇杆摆动多大算一次方向输入（0–1）；每次拨动一格，需回中（低于阈值一半）后才能再拨 |
 | `BackspaceRepeatDelayMs` | `400` | 按住连发多久后开始连续触发（毫秒） |
 | `BackspaceRepeatMs` | `50` | 连续触发间隔（毫秒） |
 | `PollIntervalMs` | `4` | 手柄轮询间隔（毫秒） |

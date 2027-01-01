@@ -21,13 +21,14 @@ internal sealed class SettingsForm : Form
         Modifier,
         WindowMaxToggle,
         WindowMin,
+        WinKey,
     }
 
     private static readonly string[] UiActionNames =
     {
         "不映射", "鼠标左键", "鼠标右键", "鼠标中键", "鼠标后退", "鼠标前进",
         "滚轮上滚", "滚轮下滚", "键盘按键/快捷键", "语音输入", "任务切换", "修饰键",
-        "窗口最大化/还原", "窗口最小化",
+        "窗口最大化/还原", "窗口最小化", "Win 键",
     };
 
     // Labels when both controller types are connected (or none detected yet).
@@ -216,6 +217,7 @@ internal sealed class SettingsForm : Form
                 UiAction.Modifier => Actions.Modifier,
                 UiAction.WindowMaxToggle => Actions.WindowMaximizeToggle,
                 UiAction.WindowMin => Actions.WindowMinimize,
+                UiAction.WinKey => "Key:Win",
                 _ => Actions.None,
             };
         }
@@ -226,8 +228,16 @@ internal sealed class SettingsForm : Form
             string combo = "";
             if (action.StartsWith("Key:", StringComparison.Ordinal))
             {
-                t = UiAction.Key;
-                combo = action.Substring(4);
+                string keyPart = action.Substring(4);
+                if (keyPart.Equals("Win", StringComparison.OrdinalIgnoreCase))
+                {
+                    t = UiAction.WinKey;
+                }
+                else
+                {
+                    t = UiAction.Key;
+                    combo = keyPart;
+                }
             }
             else
             {
@@ -245,6 +255,7 @@ internal sealed class SettingsForm : Form
                     Actions.Modifier => UiAction.Modifier,
                     Actions.WindowMaximizeToggle => UiAction.WindowMaxToggle,
                     Actions.WindowMinimize => UiAction.WindowMin,
+                    "Key:Win" => UiAction.WinKey,
                     _ => UiAction.None,
                 };
             }
@@ -305,9 +316,9 @@ internal sealed class SettingsForm : Form
         Text = "ControllerMouse 设置";
         Icon = TrayApp.LoadAppIcon(new Size(32, 32));
         StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
-        MinimizeBox = false;
+        MinimizeBox = true;
         Font = new Font("Microsoft YaHei UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1240, 860);
@@ -446,9 +457,12 @@ internal sealed class SettingsForm : Form
             var box = new RecorderBox { Width = 190 };
             var clearBtn = new Button { Text = "清除", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(50, 26), Margin = new Padding(4, 2, 0, 0) };
             clearBtn.Click += (_, _) => box.SetCombo("");
+            var winBtn = new Button { Text = "Win", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(46, 26), Margin = new Padding(4, 2, 0, 0) };
+            winBtn.Click += (_, _) => box.SetCombo("Win");
             var flow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0), WrapContents = false };
             flow.Controls.Add(box);
             flow.Controls.Add(clearBtn);
+            flow.Controls.Add(winBtn);
             table.Controls.Add(flow, 1, rowIndex);
             _comboBoxes[face] = box;
             rowIndex++;

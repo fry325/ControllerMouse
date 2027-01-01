@@ -1,4 +1,5 @@
 using System.Drawing;
+using static ControllerMouse.Localization;
 
 namespace ControllerMouse;
 
@@ -24,78 +25,23 @@ internal sealed class SettingsForm : Form
         WinKey,
     }
 
-    private static readonly string[] UiActionNames =
+    private static string[] ActionNames() => new[]
     {
-        "不映射", "鼠标左键", "鼠标右键", "鼠标中键", "鼠标后退", "鼠标前进",
-        "滚轮上滚", "滚轮下滚", "键盘按键/快捷键", "语音输入", "任务切换", "修饰键",
-        "窗口最大化/还原", "窗口最小化", "Win 键",
-    };
-
-    // Labels when both controller types are connected (or none detected yet).
-    private static readonly Dictionary<string, string> ButtonLabels = new()
-    {
-        ["A"] = "A / ✕ (Cross)",
-        ["B"] = "B / ○ (Circle)",
-        ["X"] = "X / □ (Square)",
-        ["Y"] = "Y / △ (Triangle)",
-        ["LeftShoulder"] = "LB / L1",
-        ["RightShoulder"] = "RB / R1",
-        ["LeftTrigger"] = "LT / L2",
-        ["RightTrigger"] = "RT / R2",
-        ["LeftThumb"] = "L3（按下左摇杆）",
-        ["RightThumb"] = "R3（按下右摇杆）",
-        ["Back"] = "视图键 / Create",
-        ["Start"] = "Menu / Options",
-        ["DPadUp"] = "十字键 上",
-        ["DPadDown"] = "十字键 下",
-        ["DPadLeft"] = "十字键 左",
-        ["DPadRight"] = "十字键 右",
-        ["Touchpad"] = "触摸板按压",
-        ["Mute"] = "静音键",
-    };
-
-    private static readonly Dictionary<string, string> XboxLabels = new()
-    {
-        ["A"] = "A 键",
-        ["B"] = "B 键",
-        ["X"] = "X 键",
-        ["Y"] = "Y 键",
-        ["LeftShoulder"] = "LB（左肩键）",
-        ["RightShoulder"] = "RB（右肩键）",
-        ["LeftTrigger"] = "LT（左扳机）",
-        ["RightTrigger"] = "RT（右扳机）",
-        ["LeftThumb"] = "L3（按下左摇杆）",
-        ["RightThumb"] = "R3（按下右摇杆）",
-        ["Back"] = "视图键 (View ⧉)",
-        ["Start"] = "Menu (☰)",
-        ["DPadUp"] = "十字键 上",
-        ["DPadDown"] = "十字键 下",
-        ["DPadLeft"] = "十字键 左",
-        ["DPadRight"] = "十字键 右",
-        ["Touchpad"] = "触摸板按压",
-        ["Mute"] = "静音键",
-    };
-
-    private static readonly Dictionary<string, string> PsLabels = new()
-    {
-        ["A"] = "✕（Cross）",
-        ["B"] = "○（Circle）",
-        ["X"] = "□（Square）",
-        ["Y"] = "△（Triangle）",
-        ["LeftShoulder"] = "L1（左肩键）",
-        ["RightShoulder"] = "R1（右肩键）",
-        ["LeftTrigger"] = "L2（左扳机）",
-        ["RightTrigger"] = "R2（右扳机）",
-        ["LeftThumb"] = "L3（按下左摇杆）",
-        ["RightThumb"] = "R3（按下右摇杆）",
-        ["Back"] = "Create 键",
-        ["Start"] = "Options (≡)",
-        ["DPadUp"] = "十字键 上",
-        ["DPadDown"] = "十字键 下",
-        ["DPadLeft"] = "十字键 左",
-        ["DPadRight"] = "十字键 右",
-        ["Touchpad"] = "触摸板按压",
-        ["Mute"] = "静音键",
+        T("不映射", "None"),
+        T("鼠标左键", "Mouse left button"),
+        T("鼠标右键", "Mouse right button"),
+        T("鼠标中键", "Mouse middle button"),
+        T("鼠标后退", "Mouse back button"),
+        T("鼠标前进", "Mouse forward button"),
+        T("滚轮上滚", "Wheel up"),
+        T("滚轮下滚", "Wheel down"),
+        T("键盘按键/快捷键", "Key / shortcut"),
+        T("语音输入", "Voice input"),
+        T("任务切换", "Task switcher"),
+        T("修饰键", "Modifier key"),
+        T("窗口最大化/还原", "Maximize / restore window"),
+        T("窗口最小化", "Minimize window"),
+        T("Win 键", "Win key"),
     };
 
     private enum ControllerMode
@@ -103,6 +49,43 @@ internal sealed class SettingsForm : Form
         Both,
         Xbox,
         PlayStation,
+    }
+
+    private static Dictionary<string, string> Labels(ControllerMode mode)
+    {
+        bool both = mode == ControllerMode.Both;
+        bool xbox = mode != ControllerMode.PlayStation;
+        bool ps = mode != ControllerMode.Xbox;
+        string dpad(string zh, string en) => T(zh, en);
+
+        string Face(string key, string bothTxt, string xboxZh, string xboxEn, string psTxt)
+        {
+            if (both) return bothTxt;
+            if (xbox) return T(xboxZh, xboxEn);
+            return psTxt;
+        }
+
+        return new Dictionary<string, string>
+        {
+            ["A"] = Face("A", "A / ✕ (Cross)", "A 键", "A button", "✕（Cross）"),
+            ["B"] = Face("B", "B / ○ (Circle)", "B 键", "B button", "○（Circle）"),
+            ["X"] = Face("X", "X / □ (Square)", "X 键", "X button", "□（Square）"),
+            ["Y"] = Face("Y", "Y / △ (Triangle)", "Y 键", "Y button", "△（Triangle）"),
+            ["LeftShoulder"] = both ? "LB / L1" : xbox ? T("LB（左肩键）", "LB (left bumper)") : T("L1（左肩键）", "L1 (left bumper)"),
+            ["RightShoulder"] = both ? "RB / R1" : xbox ? T("RB（右肩键）", "RB (right bumper)") : T("R1（右肩键）", "R1 (right bumper)"),
+            ["LeftTrigger"] = both ? "LT / L2" : xbox ? T("LT（左扳机）", "LT (left trigger)") : T("L2（左扳机）", "L2 (left trigger)"),
+            ["RightTrigger"] = both ? "RT / R2" : xbox ? T("RT（右扳机）", "RT (right trigger)") : T("R2（右扳机）", "R2 (right trigger)"),
+            ["LeftThumb"] = T("L3（按下左摇杆）", "L3 (press left stick)"),
+            ["RightThumb"] = T("R3（按下右摇杆）", "R3 (press right stick)"),
+            ["Back"] = both ? T("视图键 / Create", "View / Create") : xbox ? T("视图键 (View ⧉)", "View (⧉)") : T("Create 键", "Create button"),
+            ["Start"] = both ? T("Menu / Options", "Menu / Options") : xbox ? "Menu (☰)" : "Options (≡)",
+            ["DPadUp"] = dpad("十字键 上", "D-Pad Up"),
+            ["DPadDown"] = dpad("十字键 下", "D-Pad Down"),
+            ["DPadLeft"] = dpad("十字键 左", "D-Pad Left"),
+            ["DPadRight"] = dpad("十字键 右", "D-Pad Right"),
+            ["Touchpad"] = T("触摸板按压", "Touchpad press"),
+            ["Mute"] = T("静音键", "Mute button"),
+        };
     }
 
     private sealed class RecorderBox : TextBox
@@ -124,7 +107,7 @@ internal sealed class SettingsForm : Form
         public void SetCombo(string combo)
         {
             Combo = combo ?? "";
-            Text = Combo.Length == 0 ? "（无）" : Combo;
+            Text = Combo.Length == 0 ? T("（无）", "(none)") : Combo;
         }
 
         protected override bool IsInputKey(Keys keyData) => true;
@@ -137,7 +120,7 @@ internal sealed class SettingsForm : Form
                 _recording = true;
                 _backup = Combo;
                 BackColor = Color.FromArgb(255, 250, 200);
-                Text = "请按键盘…";
+                Text = T("请按键盘…", "Press keys…");
             }
         }
 
@@ -292,6 +275,7 @@ internal sealed class SettingsForm : Form
     private readonly Dictionary<string, Action<Settings, double>> _setters = new();
     private readonly List<(string Key, NumericUpDown Box, string Label)> _numericFields = new();
     private readonly Dictionary<string, ComboBox> _stickCombos = new();
+    private ComboBox _langCombo = null!;
     private CheckBox _enableDualSense = null!;
     private CheckBox _debugLog = null!;
     private Button _pauseButton = null!;
@@ -313,15 +297,15 @@ internal sealed class SettingsForm : Form
         _exit = exit;
         _connectionProvider = connectionProvider;
 
-        Text = "ControllerMouse 设置";
+        Text = T("ControllerMouse 设置", "ControllerMouse Settings");
         Icon = TrayApp.LoadAppIcon(new Size(32, 32));
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         MinimizeBox = true;
-        Font = new Font("Microsoft YaHei UI", 9f);
+        Font = new Font(English ? "Segoe UI" : "Microsoft YaHei UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1240, 860);
+        ClientSize = new Size(English ? 1450 : 1240, 860);
 
         BuildUi();
         PopulateFromSettings(_settings);
@@ -356,12 +340,7 @@ internal sealed class SettingsForm : Form
 
     private string LabelFor(string name)
     {
-        var dict = _mode switch
-        {
-            ControllerMode.Xbox => XboxLabels,
-            ControllerMode.PlayStation => PsLabels,
-            _ => ButtonLabels,
-        };
+        var dict = Labels(_mode);
         return dict.TryGetValue(name, out var text) ? text : name;
     }
 
@@ -394,7 +373,7 @@ internal sealed class SettingsForm : Form
         var tabs = new TabControl { Dock = DockStyle.Fill };
 
         // ---------- Tab 1: bindings ----------
-        var bindingsPage = new TabPage("按键映射");
+        var bindingsPage = new TabPage(T("按键映射", "Key bindings"));
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         var table = new TableLayoutPanel
         {
@@ -402,24 +381,39 @@ internal sealed class SettingsForm : Form
             ColumnCount = 6,
             Padding = new Padding(8),
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 185)); // button
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 385)); // action editor
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 385)); // hold action editor
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));  // hold ms
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));  // repeat
+        int colButton = English ? 200 : 185;
+        int colAction = English ? 420 : 395;
+        int colHold = English ? 410 : 395;
+        int colHoldMs = English ? 130 : 95;
+        int colRepeat = English ? 110 : 90;
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, colButton)); // button
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, colAction)); // action editor
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, colHold)); // hold action editor
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, colHoldMs));  // hold ms
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, colRepeat));  // repeat
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        string[] headers = { "手柄按键", "动作（按下 / 单击）", "长按动作（可选）", "长按时长 ms", "按住连发" };
+        string[] headers =
+        {
+            T("手柄按键", "Button"),
+            T("动作（按下 / 单击）", "Action (press / tap)"),
+            T("长按动作（可选）", "Hold action (optional)"),
+            T("长按时长 ms", "Hold ms"),
+            T("按住连发", "Repeat"),
+        };
         for (int i = 0; i < headers.Length; i++)
         {
-            table.Controls.Add(new Label { Text = headers[i], AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 6, 3, 6) }, i, 0);
+            var hdr = new Label { Text = headers[i], AutoSize = false, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 6, 3, 6) };
+            hdr.Width = i switch { 0 => colButton - 8, 1 => colAction - 8, 2 => colHold - 8, 3 => colHoldMs - 8, 4 => colRepeat - 8, _ => 200 };
+            hdr.Height = 36;
+            table.Controls.Add(hdr, i, 0);
         }
 
         int rowIndex = 1;
         foreach (var name in Settings.ButtonNames)
         {
             var row = new BindingRow { Name = name };
-            row.Label = new Label { Text = ButtonLabels.TryGetValue(name, out var label) ? label : name, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) };
+            row.Label = new Label { Text = LabelFor(name), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) };
             table.Controls.Add(row.Label, 0, rowIndex);
 
             row.Action = CreateActionEditor();
@@ -439,7 +433,7 @@ internal sealed class SettingsForm : Form
         }
 
         // Modifier combos
-        var combosHeader = new Label { Text = "L2 修饰组合（按住修饰键时）", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        var combosHeader = new Label { Text = T("L2 修饰组合（按住修饰键时）", "L2 modifier combos (while modifier is held)"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
         table.Controls.Add(combosHeader, 0, rowIndex);
         table.SetColumnSpan(combosHeader, 2);
         rowIndex++;
@@ -461,17 +455,17 @@ internal sealed class SettingsForm : Form
         }
 
         // Touchpad swipe gestures (DualSense only, fired while the modifier is held)
-        var swipeHeader = new Label { Text = "L2 手势（DualSense 触摸板滑动，需按住 L2 修饰键）", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        var swipeHeader = new Label { Text = T("L2 手势（DualSense 触摸板滑动，需按住 L2 修饰键）", "L2 gestures (DualSense touchpad swipes, while modifier is held)"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
         table.Controls.Add(swipeHeader, 0, rowIndex);
         table.SetColumnSpan(swipeHeader, 2);
         rowIndex++;
 
         var swipeNames = new (string Key, string Label)[]
         {
-            ("SwipeUp", "L2 + 触摸板上滑"),
-            ("SwipeDown", "L2 + 触摸板下滑"),
-            ("SwipeLeft", "L2 + 触摸板左滑"),
-            ("SwipeRight", "L2 + 触摸板右滑"),
+            ("SwipeUp", T("L2 + 触摸板上滑", "L2 + touchpad swipe up")),
+            ("SwipeDown", T("L2 + 触摸板下滑", "L2 + touchpad swipe down")),
+            ("SwipeLeft", T("L2 + 触摸板左滑", "L2 + touchpad swipe left")),
+            ("SwipeRight", T("L2 + 触摸板右滑", "L2 + touchpad swipe right")),
         };
         foreach (var (key, lab) in swipeNames)
         {
@@ -487,36 +481,49 @@ internal sealed class SettingsForm : Form
         tabs.TabPages.Add(bindingsPage);
 
         // ---------- Tab 2: tuning ----------
-        var tunePage = new TabPage("手感与其他");
+        var tunePage = new TabPage(T("手感与其他", "Tuning & misc"));
         var tuneScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         var tune = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Padding = new Padding(12) };
-        tune.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280));
+        tune.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, English ? 330 : 280));
         tune.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
 
         int tr = 0;
-        AddComboRow(tune, ref tr, "光标摇杆 (CursorStick)", "CursorStick", "Left", "Right",
+
+        // Language row
+        tune.Controls.Add(new Label { Text = T("界面语言（保存后重新打开生效）", "Interface language (applies after reopening)"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, tr);
+        _langCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
+        _langCombo.Items.AddRange(new object[]
+        {
+            "English",
+            "简体中文",
+            T("跟随系统 (auto)", "Follow system (auto)"),
+        });
+        tune.Controls.Add(_langCombo, 1, tr);
+        tr++;
+
+        AddComboRow(tune, ref tr, T("光标摇杆 (CursorStick)", "Cursor stick (CursorStick)"), "CursorStick", "Left", "Right",
             s => s.Mapping.CursorStick.ToString(), (s, v) => s.Mapping.CursorStick = v == "Left" ? StickMapping.Left : StickMapping.Right);
-        AddComboRow(tune, ref tr, "滚轮摇杆 (ScrollStick)", "ScrollStick", "Left", "Right",
+        AddComboRow(tune, ref tr, T("滚轮摇杆 (ScrollStick)", "Scroll stick (ScrollStick)"), "ScrollStick", "Left", "Right",
             s => s.Mapping.ScrollStick.ToString(), (s, v) => s.Mapping.ScrollStick = v == "Left" ? StickMapping.Left : StickMapping.Right);
 
-        AddNumericRow(tune, ref tr, "摇杆死区 Deadzone (0–0.9)", 0m, 0.9m, 2, 0.05m, s => s.Deadzone, (s, v) => s.Deadzone = v);
-        AddNumericRow(tune, ref tr, "响应曲线指数 CurveExponent (1–4)", 1m, 4m, 2, 0.1m, s => s.CurveExponent, (s, v) => s.CurveExponent = v);
-        AddNumericRow(tune, ref tr, "基准光标速度 px/s", 50m, 20000m, 0, 100m, s => s.MaxCursorSpeedPxPerSec, (s, v) => s.MaxCursorSpeedPxPerSec = v);
-        AddNumericRow(tune, ref tr, "左摇杆灵敏度", 0.1m, 10m, 2, 0.1m, s => s.LeftStickSensitivity, (s, v) => s.LeftStickSensitivity = v);
-        AddNumericRow(tune, ref tr, "右摇杆灵敏度", 0.1m, 10m, 2, 0.1m, s => s.RightStickSensitivity, (s, v) => s.RightStickSensitivity = v);
-        AddNumericRow(tune, ref tr, "扳机按下阈值 (1–255)", 1m, 255m, 0, 5m, s => s.TriggerPressThreshold, (s, v) => s.TriggerPressThreshold = (int)v);
-        AddNumericRow(tune, ref tr, "扳机松开阈值 (0–255)", 0m, 255m, 0, 5m, s => s.TriggerReleaseThreshold, (s, v) => s.TriggerReleaseThreshold = (int)v);
-        AddNumericRow(tune, ref tr, "基准滚轮速度（格/秒）", 0.5m, 100m, 1, 1m, s => s.MaxScrollNotchesPerSec, (s, v) => s.MaxScrollNotchesPerSec = v);
-        AddNumericRow(tune, ref tr, "任务切换摇杆阈值 (0.2–0.95)", 0.2m, 0.95m, 2, 0.05m, s => s.TaskSwitcherStickThreshold, (s, v) => s.TaskSwitcherStickThreshold = v);
-        AddNumericRow(tune, ref tr, "连发开始延迟 ms", 100m, 3000m, 0, 50m, s => s.BackspaceRepeatDelayMs, (s, v) => s.BackspaceRepeatDelayMs = (int)v);
-        AddNumericRow(tune, ref tr, "连发间隔 ms", 20m, 500m, 0, 5m, s => s.BackspaceRepeatMs, (s, v) => s.BackspaceRepeatMs = (int)v);
-        AddNumericRow(tune, ref tr, "DualSense 摇杆增益 (0.5–3.0)", 0.5m, 3m, 2, 0.1m, s => s.DualSenseStickBoost, (s, v) => s.DualSenseStickBoost = v);
-        AddNumericRow(tune, ref tr, "轮询间隔 ms (1–50)", 1m, 50m, 0, 1m, s => s.PollIntervalMs, (s, v) => s.PollIntervalMs = (int)v);
-        AddNumericRow(tune, ref tr, "XInput 槽位 (0–3)", 0m, 3m, 0, 1m, s => s.ControllerSlot, (s, v) => s.ControllerSlot = (uint)v);
+        AddNumericRow(tune, ref tr, T("摇杆死区 Deadzone (0–0.9)", "Stick deadzone (0–0.9)"), 0m, 0.9m, 2, 0.05m, s => s.Deadzone, (s, v) => s.Deadzone = v);
+        AddNumericRow(tune, ref tr, T("响应曲线指数 CurveExponent (1–4)", "Response curve exponent (1–4)"), 1m, 4m, 2, 0.1m, s => s.CurveExponent, (s, v) => s.CurveExponent = v);
+        AddNumericRow(tune, ref tr, T("基准光标速度 px/s", "Base cursor speed (px/s)"), 50m, 20000m, 0, 100m, s => s.MaxCursorSpeedPxPerSec, (s, v) => s.MaxCursorSpeedPxPerSec = v);
+        AddNumericRow(tune, ref tr, T("左摇杆灵敏度", "Left stick sensitivity"), 0.1m, 10m, 2, 0.1m, s => s.LeftStickSensitivity, (s, v) => s.LeftStickSensitivity = v);
+        AddNumericRow(tune, ref tr, T("右摇杆灵敏度", "Right stick sensitivity"), 0.1m, 10m, 2, 0.1m, s => s.RightStickSensitivity, (s, v) => s.RightStickSensitivity = v);
+        AddNumericRow(tune, ref tr, T("扳机按下阈值 (1–255)", "Trigger press threshold (1–255)"), 1m, 255m, 0, 5m, s => s.TriggerPressThreshold, (s, v) => s.TriggerPressThreshold = (int)v);
+        AddNumericRow(tune, ref tr, T("扳机松开阈值 (0–255)", "Trigger release threshold (0–255)"), 0m, 255m, 0, 5m, s => s.TriggerReleaseThreshold, (s, v) => s.TriggerReleaseThreshold = (int)v);
+        AddNumericRow(tune, ref tr, T("基准滚轮速度（格/秒）", "Base scroll speed (notches/s)"), 0.5m, 100m, 1, 1m, s => s.MaxScrollNotchesPerSec, (s, v) => s.MaxScrollNotchesPerSec = v);
+        AddNumericRow(tune, ref tr, T("任务切换摇杆阈值 (0.2–0.95)", "Task switcher stick threshold (0.2–0.95)"), 0.2m, 0.95m, 2, 0.05m, s => s.TaskSwitcherStickThreshold, (s, v) => s.TaskSwitcherStickThreshold = v);
+        AddNumericRow(tune, ref tr, T("连发开始延迟 ms", "Repeat start delay (ms)"), 100m, 3000m, 0, 50m, s => s.BackspaceRepeatDelayMs, (s, v) => s.BackspaceRepeatDelayMs = (int)v);
+        AddNumericRow(tune, ref tr, T("连发间隔 ms", "Repeat interval (ms)"), 20m, 500m, 0, 5m, s => s.BackspaceRepeatMs, (s, v) => s.BackspaceRepeatMs = (int)v);
+        AddNumericRow(tune, ref tr, T("DualSense 摇杆增益 (0.5–3.0)", "DualSense stick boost (0.5–3.0)"), 0.5m, 3m, 2, 0.1m, s => s.DualSenseStickBoost, (s, v) => s.DualSenseStickBoost = v);
+        AddNumericRow(tune, ref tr, T("轮询间隔 ms (1–50)", "Poll interval (ms, 1–50)"), 1m, 50m, 0, 1m, s => s.PollIntervalMs, (s, v) => s.PollIntervalMs = (int)v);
+        AddNumericRow(tune, ref tr, T("XInput 槽位 (0–3)", "XInput slot (0–3)"), 0m, 3m, 0, 1m, s => s.ControllerSlot, (s, v) => s.ControllerSlot = (uint)v);
 
-        _enableDualSense = new CheckBox { Text = "启用 DualSense (PS5, USB) 读取", AutoSize = true };
+        _enableDualSense = new CheckBox { Text = T("启用 DualSense (PS5, USB) 读取", "Enable DualSense (PS5, USB) input"), AutoSize = true };
         tune.Controls.Add(_enableDualSense, 1, tr++);
-        _debugLog = new CheckBox { Text = "写诊断日志 debug.log", AutoSize = true };
+        _debugLog = new CheckBox { Text = T("写诊断日志 debug.log", "Write diagnostic log (debug.log)"), AutoSize = true };
         tune.Controls.Add(_debugLog, 1, tr++);
 
         tuneScroll.Controls.Add(tune);
@@ -543,33 +550,33 @@ internal sealed class SettingsForm : Form
             Margin = new Padding(4, 3, 4, 3),
         };
 
-        _pauseButton = MakeButton("暂停映射");
+        _pauseButton = MakeButton(T("暂停映射", "Pause mapping"));
         _pauseButton.Click += (_, _) =>
         {
             bool paused = !(_isPaused?.Invoke() ?? false);
             _setPaused?.Invoke(paused);
             UpdatePauseButton();
         };
-        var exitBtn = MakeButton("退出程序");
+        var exitBtn = MakeButton(T("退出程序", "Exit app"));
         exitBtn.Click += (_, _) =>
         {
             Close();
             _exit?.Invoke();
         };
-        var saveBtn = MakeButton("保存并应用");
+        var saveBtn = MakeButton(T("保存并应用", "Save & apply"));
         saveBtn.Click += (_, _) => SaveAndClose();
-        var defaultBtn = MakeButton("恢复默认");
+        var defaultBtn = MakeButton(T("恢复默认", "Restore defaults"));
         defaultBtn.Click += (_, _) =>
         {
             var def = new Settings();
             def.Sanitize();
             PopulateFromSettings(def);
         };
-        var cancelBtn = MakeButton("取消");
+        var cancelBtn = MakeButton(T("取消", "Cancel"));
         cancelBtn.Click += (_, _) => Close();
         var pathLabel = new Label
         {
-            Text = "保存后即时生效（写入 settings.json）",
+            Text = T("保存后即时生效（写入 settings.json）", "Applied immediately (written to settings.json)"),
             AutoSize = true,
             ForeColor = Color.DimGray,
             Margin = new Padding(12, 10, 3, 3),
@@ -591,9 +598,9 @@ internal sealed class SettingsForm : Form
     {
         var editor = new ActionEditor();
         var panel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 0, 3) };
-        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
-        combo.Items.AddRange(UiActionNames);
-        var keyBox = new RecorderBox { Width = 150, Margin = new Padding(4, 0, 0, 0), Visible = false };
+        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = English ? 280 : 220 };
+        combo.Items.AddRange(ActionNames());
+        var keyBox = new RecorderBox { Width = English ? 130 : 150, Margin = new Padding(4, 0, 0, 0), Visible = false };
         combo.SelectedIndexChanged += (_, _) =>
         {
             keyBox.Visible = combo.SelectedIndex == (int)UiAction.Key;
@@ -679,6 +686,7 @@ internal sealed class SettingsForm : Form
         if (_stickCombos.TryGetValue("CursorStick", out var c1)) c1.SelectedItem = s.Mapping.CursorStick == StickMapping.Left ? "Left" : "Right";
         if (_stickCombos.TryGetValue("ScrollStick", out var c2)) c2.SelectedItem = s.Mapping.ScrollStick == StickMapping.Left ? "Left" : "Right";
 
+        _langCombo.SelectedIndex = (s.Language ?? "en") switch { "zh" => 1, "auto" => 2, _ => 0 };
         _enableDualSense.Checked = s.EnableDualSense;
         _debugLog.Checked = s.DebugLog;
     }
@@ -721,6 +729,7 @@ internal sealed class SettingsForm : Form
         if (_stickCombos.TryGetValue("CursorStick", out var c1)) s.Mapping.CursorStick = (string?)c1.SelectedItem == "Right" ? StickMapping.Right : StickMapping.Left;
         if (_stickCombos.TryGetValue("ScrollStick", out var c2)) s.Mapping.ScrollStick = (string?)c2.SelectedItem == "Right" ? StickMapping.Right : StickMapping.Left;
 
+        s.Language = _langCombo.SelectedIndex switch { 1 => "zh", 2 => "auto", _ => "en" };
         s.EnableDualSense = _enableDualSense.Checked;
         s.DebugLog = _debugLog.Checked;
         s.Sanitize();
@@ -731,7 +740,7 @@ internal sealed class SettingsForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "保存配置失败：" + ex.Message, "ControllerMouse", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, T("保存配置失败：", "Failed to save settings: ") + ex.Message, "ControllerMouse", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -743,7 +752,7 @@ internal sealed class SettingsForm : Form
     {
         if (_pauseButton != null)
         {
-            _pauseButton.Text = (_isPaused?.Invoke() ?? false) ? "恢复映射" : "暂停映射";
+            _pauseButton.Text = (_isPaused?.Invoke() ?? false) ? T("恢复映射", "Resume mapping") : T("暂停映射", "Pause mapping");
         }
     }
 }

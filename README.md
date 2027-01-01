@@ -1,108 +1,116 @@
-# ControllerMouse——用手柄彻底取代鼠标键盘的小工具，方便你躺在沙发椅都能操作Windows电脑
+# ControllerMouse — replace your mouse & keyboard with a gamepad, so you can use a Windows PC from the couch
+
+English | [简体中文](README.zh-CN.md)
+
+Control the mouse cursor and common system actions with a gamepad; use the controller microphone to trigger Windows voice typing. **PS5 DualSense (USB)** is recommended because of its built-in microphone; **Xbox controllers (XInput)** are supported too. Includes a graphical settings window where every button mapping can be freely changed.
 
 <p align="center">
-  <img src="app_256.png" width="110" alt="ControllerMouse 图标" />
+  <img src="app_256.png" width="110" alt="ControllerMouse icon" />
 </p>
-
-手柄按键可以控制鼠标光标和常用系统动作，手柄麦克风唤起Windows语音识别输入。推荐使用自带麦克风的**PS5 DualSense 手柄（USB）**，同时支持 **Xbox 手柄（XInput）**。带图形设置窗口，每个按键的映射都可以自由修改。
 
 <p align="center">
-  <img src="docs/controllermouse_gui.png" width="620" alt="ControllerMouse 设置窗口" />
+  <img src="docs/controllermouse_gui_en.png" width="620" alt="ControllerMouse settings window" />
 </p>
 
-## 下载
+## 📥 Download and run (3 steps)
 
-不想自己编译？直接到 [Releases](../../releases/latest) 页面下载 `ControllerMouse.exe`（单文件、约 70MB、自带 .NET 运行时），双击即可运行，无需安装。支持 Windows 10 / 11 x64。
+1. Open the [Releases page](../../releases/latest)
+2. Find **`ControllerMouse.exe`** and click it to download
+3. **Double-click** the downloaded file — that's it
 
-> 首次运行如果 Windows SmartScreen 提示"已保护你的电脑 / 未知发布者"：点「更多信息」→「仍要运行」即可（个人开源项目未做代码签名，属正常现象）。
+Nothing to install, no .NET or command line needed: it is a self-contained single-file app (~70 MB) for Windows 10 / 11 (64-bit).
 
-## 默认映射（Xbox / DualSense）
+> The first time you open it, Windows may show a blue "Windows protected your PC" message (this is a personal project without a paid code-signing certificate). Click **"More info"** → **"Run anyway"** — it won't ask again.
 
-| 系统动作 | 手柄输入 | 按键 / 组合键 |
+## Default mappings (Xbox / DualSense)
+
+| System action | Gamepad input | Key / shortcut |
 | --- | --- | --- |
-| 移动鼠标光标 | 左摇杆 | 鼠标移动（轻推慢移、推到底快移，带死区和响应曲线） |
-| 鼠标左键 | A / ✕ | 鼠标左键（按住不放 = 按住拖动） |
-| 鼠标右键 | 右扳机 RT / R2 | 鼠标右键 |
-| 上下滚动页面 | 右摇杆上下 | 鼠标滚轮（平滑增量，不是一格一格跳） |
-| 后退（浏览器/文件夹） | B / ○ | 鼠标后退键（XButton1） |
-| 前进（浏览器/文件夹） | X / □ | 鼠标前进键（XButton2） |
-| 发送 / 确认 | Y / △ | Enter |
-| 删除文字（退格） | Menu ☰ / Options ≡ | Backspace（短按删一字，按住连续快速删除） |
-| 退出 / 取消 | 视图键 ⧉ / Create | Esc |
-| 切换到下一个标签页 | R1 / RB | Ctrl+Tab |
-| 复制 | 按下左摇杆 L3 | Ctrl+C |
-| 粘贴 | 按下右摇杆 R3 | Ctrl+V |
-| 快速切换上一个窗口 | 点按 L1 / LB | Alt+Tab |
-| 在多个窗口间选择切换 | 长按 L1 / LB (0.5 秒) | Alt+Tab 面板：按住期间右摇杆上下左右摆动（或 Y/A/X/B = 方向键），每推一次走一格、回中才能再推；松开 L1 = 确认切换。面板打开期间鼠标/滚轮/点击/键盘映射全部暂停 |
-| 打开开始菜单 | 按住 L2 / LT（修饰键）+ ✕ / A | Win 键 |
-| 输入 `@` | 按住 L2 / LT（修饰键）+ ○ / B | Shift+2 |
-| 关闭标签页 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4 |
-| 窗口最大化 / 还原 | 按住 L2 / LT + 触摸板上滑（DualSense） | 当前窗口最大化 / 还原（切换） |
-| 窗口最小化 | 按住 L2 / LT + 触摸板下滑（DualSense） | 当前窗口最小化 |
-| 关闭窗口 | 按住 L2 / LT + 触摸板左滑（DualSense） | Alt+F4 |
-| 语音输入（说话转文字） | 触摸板按压（DualSense） | Win+H（开关 Windows 语音键入） |
-| 方向键 | 十字键 上 / 下 / 左 / 右 | ↑ / ↓ / ← / →（按住连发，像键盘按住方向键） |
+| Move mouse cursor | Left stick | Mouse move (slow near center, faster at full tilt; deadzone + response curve) |
+| Left mouse button | A / ✕ | Mouse left button (hold = click-and-drag) |
+| Right mouse button | RT / R2 | Mouse right button |
+| Scroll page | Right stick up/down | Mouse wheel (smooth partial deltas, not one notch at a time) |
+| Back (browser / Explorer) | B / ○ | Mouse back button (XButton1) |
+| Forward (browser / Explorer) | X / □ | Mouse forward button (XButton2) |
+| Send / confirm | Y / △ | Enter |
+| Delete text (backspace) | Menu ☰ / Options ≡ | Backspace (tap deletes one char; hold repeats quickly) |
+| Exit / cancel | View ⧉ / Create | Esc |
+| Next tab | R1 / RB | Ctrl+Tab |
+| Copy | Left stick click L3 | Ctrl+C |
+| Paste | Right stick click R3 | Ctrl+V |
+| Quick switch to previous window | Tap L1 / LB | Alt+Tab |
+| Pick among windows | Hold L1 / LB (0.5 s) | Alt+Tab panel: while held, swing the right stick (or Y/A/X/B as arrow keys); one step per push, re-center to push again; release L1 to confirm. Mouse/scroll/click/key mappings are paused while the panel is open |
+| Open Start menu | Hold L2 / LT (modifier) + ✕ / A | Win key |
+| Type `@` | Hold L2 / LT (modifier) + ○ / B | Shift+2 |
+| Close tab | Hold L2 / LT (modifier) + △ / Y | Ctrl+F4 |
+| Maximize / restore window | Hold L2 / LT + touchpad swipe up (DualSense) | Maximize / restore foreground window (toggle) |
+| Minimize window | Hold L2 / LT + touchpad swipe down (DualSense) | Minimize foreground window |
+| Close window | Hold L2 / LT + touchpad swipe left (DualSense) | Alt+F4 |
+| Voice input (speech to text) | Touchpad press (DualSense) | Win+H (toggle Windows voice typing) |
+| Arrow keys | D-Pad up / down / left / right | ↑ / ↓ / ← / → (repeat while held, like holding arrow keys) |
 
-按住 L2 期间，面键 A/B/X/Y 的单键功能（左键/后退/前进/Enter）会被屏蔽，只响应"L2+面键"的组合；L2 单独按没有任何动作。L2 + □、L2 + 触摸板右滑为空闲位，可在设置窗口自由配置。
+While L2 is held, the normal single-press actions of A/B/X/Y (left click / back / forward / Enter) are suppressed and only the "L2 + face button" combos fire; pressing L2 alone does nothing. L2 + □ and L2 + touchpad swipe right are free slots, configurable in the settings window.
 
-**两只手柄可以同时用**：程序同时读取 XInput（Xbox 手柄）和 USB HID（DualSense），两个都在线时输入会合并（按钮取或、摇杆取偏转大的、扳机取大的），无需切换。
+**Both controllers can be used at the same time**: the app reads XInput (Xbox) and USB HID (DualSense) simultaneously and merges their inputs (buttons OR'd, stronger stick deflection wins, larger trigger wins) — no switching needed.
 
-## 特性
+## Features
 
-- 单文件 exe，自带 .NET 运行时，拷贝即用，无需安装
-- 轮询频率约 250Hz（`PollIntervalMs = 4`），延迟低
-- 支持 Xbox 手柄（XInput）和 PS5 DualSense（USB 原始 HID），两者可同时使用
-- **图形化设置窗口**：18 个手柄按键固定成行，逐行设置动作类型 + 目标（键盘按键/快捷键用"按一下键盘录制"），支持长按动作、长按时长、按住连发
-- 通用按键映射：任意手柄按键 → 鼠标键（左/右/中/后退/前进）、滚轮、键盘按键或任意组合快捷键（Ctrl+C、Ctrl+Tab、Alt+F4…）
-- L2 修饰层：按住 L2 + 面键 = 4 个组合快捷键位
-- 摇杆处理：径向死区 + 可调响应曲线 + 小数位移累加，慢推不会丢像素
-- 扳机按键带迟滞（按下/松开阈值分离），不会在临界点抖动连点
-- 滚轮按小数增量发送，现代应用（浏览器、资源管理器、VS Code 等）可平滑滚动
-- 键盘映射：Enter / Esc / Backspace（长按连发）；Alt+Tab 任务切换面板（长按 + 右摇杆/面键当方向键）
-- 语音输入：DualSense 触摸板按压开关 Windows 语音键入（Win+H），用手柄自带麦克风说话代替打字
-- 手柄断开或程序暂停时自动松开所有已按下的鼠标键 / Alt 键
-- 配置文件为 exe 同目录的 `settings.json`，首次运行自动生成；设置窗口保存后**即时生效**
+- Single-file exe bundling the .NET runtime — copy and run, no installation
+- ~250 Hz polling (`PollIntervalMs = 4`), low latency
+- Supports Xbox controllers (XInput) and PS5 DualSense (raw USB HID) at the same time
+- **Graphical settings window**: the controller buttons are fixed rows; per row choose an action type + target (keyboard keys / shortcuts are captured by pressing them), hold action, hold duration, repeat-while-held; changes apply immediately on save
+- Generic remapping: any gamepad button → mouse button (left/right/middle/back/forward), wheel, any keyboard key or shortcut (Ctrl+C, Ctrl+Tab, Alt+F4, Win…)
+- L2 modifier layer: hold L2 + face button = four shortcut slots
+- DualSense touchpad swipe gestures (while L2 is held) — fully configurable
+- Stick processing: radial deadzone + adjustable response curve + fractional movement accumulation
+- Trigger buttons with hysteresis (separate press/release thresholds) — no jitter clicks
+- Wheel sent as fractional deltas so modern apps scroll smoothly
+- Keyboard mappings: Enter / Esc / Backspace (repeat on hold); Alt+Tab task switcher panel (hold + stick/face keys as arrow keys)
+- Voice input: DualSense touchpad press toggles Windows voice typing (Win+H) using the controller microphone
+- Releases held mouse buttons / Alt key when the controller disconnects or the app is paused
+- Config file `settings.json` next to the exe, created on first run; settings window saves **apply immediately**
+- English UI by default; switch to 简体中文 in Settings → Tuning & misc → Interface language (`"Language": "en" | "zh" | "auto"`)
 
-## 系统要求
+## Requirements
 
 - Windows 10 / 11 x64
-- Xbox 手柄：支持 XInput 的型号（Xbox 360 / One / Series，有线、无线接收器或蓝牙均可）
-- PS5 DualSense：**USB 线连接**（蓝牙下 Windows 不支持它的麦克风音频；鼠标/按键映射同样建议用 USB）
-- 语音输入（可选）：Windows 11 的「语音键入」（Win+H），需要联网；中文需要系统已安装对应语言
+- Xbox controller: any XInput model (Xbox 360 / One / Series; USB, wireless adapter or Bluetooth)
+- PS5 DualSense: **USB cable** (Windows does not support its microphone audio over Bluetooth; USB is recommended for mappings too)
+- Voice input (optional): Windows 11 "Voice typing" (Win+H), needs internet; Chinese requires the corresponding language installed
 
-## 使用
+## Usage
 
-1. 连接手柄并确认系统能识别。
-2. 运行 `ControllerMouse.exe`，托盘区会出现一个图标。
-3. 操作方式：
-   - **双击托盘图标**：打开设置窗口
-   - **右键托盘图标**：菜单里有 设置…、暂停/恢复映射、退出
-   - 托盘提示文字会显示当前状态：`运行中` / `已暂停` / `未连接手柄`
+1. Connect the controller and make sure Windows recognizes it.
+2. Run `ControllerMouse.exe` — a tray icon appears.
+3. Controls:
+   - **Double-click tray icon**: open the settings window
+   - **Right-click tray icon**: Settings…, Pause/Resume mapping, Exit
+   - Tooltip shows status: `Running` / `Paused` / `No controller`
 
-### 设置窗口
+### Settings window
 
-- 托盘双击/菜单打开。顶部两个标签页：**按键映射**、**手感与其他**
-- 「按键映射」：每行一个手柄按键（A/B/X/Y、LB/RB、LT/RT、L3/R3、视图键/Menu、十字键四向、触摸板、静音键）
-  - **动作（按下/单击）**：下拉选动作类型——不映射 / 鼠标左键 / 右键 / 中键 / 后退 / 前进 / 滚轮上滚 / 滚轮下滚 / 键盘按键或快捷键 / 语音输入 (Win+H) / 任务切换 (长按) / 修饰键 (按住组合)
-  - 选了"键盘按键或快捷键"后，旁边的录制框**点一下然后直接按键盘**：按 `F4` 记成 `F4`，按 `Ctrl+Shift+T` 记成 `Ctrl+Shift+T`；再点录制框按新键可改，按 Delete 清空
-  - **长按动作（可选）** + **长按时长 ms**：按住超过该时长触发长按动作；没按够就松手则触发普通动作（L1 的"轻点 Alt+Tab / 长按任务切换"就是这样配的）
-  - **按住连发**：勾上后按住 = 重复执行普通动作（Options 的退格连发就是这样配的，延迟/间隔用下面的 `BackspaceRepeatDelayMs` / `BackspaceRepeatMs`）
-  - 底部还有 **L2 修饰组合**：设置 按住修饰键（默认 L2）+ ✕/○/□/△ 分别输出什么快捷键
-- 「手感与其他」：光标/滚轮摇杆、死区、曲线、速度、灵敏度、扳机阈值、切任务摇杆阈值、连发间隔、DualSense 增益、轮询间隔等
-- 点 **保存并应用** 立即生效（写入 `settings.json`）；**恢复默认** 重置窗口里的值；底部还有 **暂停映射 / 退出程序**
+- Two tabs: **Key bindings**, **Tuning & misc**
+- "Key bindings": one row per gamepad button (A/B/X/Y, LB/RB, LT/RT, L3/R3, View/Menu, D-Pad, Touchpad, Mute)
+  - **Action (press/tap)**: choose type — None / Mouse left / right / middle / back / forward / Wheel up / Wheel down / Key or shortcut / Voice input / Task switcher / Modifier / Maximize-restore window / Minimize window / Win key
+  - After choosing "Key / shortcut", **click the recorder box and press the key(s) on the keyboard**: `F4` → `F4`, `Ctrl+Shift+T` → `Ctrl+Shift+T`; click and press again to change, Delete clears
+  - **Hold action (optional)** + **Hold ms**: holding longer than this fires the hold action; releasing earlier fires the normal action (how L1 tap = Alt+Tab / hold = switcher is configured)
+  - **Repeat while held**: holding repeats the normal action (Options backspace repeat)
+  - **L2 modifier combos** and **L2 gestures** sections use the same action editor
+- "Tuning & misc": cursor/scroll stick, deadzone, curve, speed, sensitivities, trigger thresholds, task switcher threshold, repeat delay/interval, DualSense boost, poll interval, interface language, etc.
+- **Save & apply** takes effect immediately; **Restore defaults** resets the window; bottom bar also has **Pause mapping / Exit app**
 
-### 语音输入（DualSense）
+### Voice input (DualSense)
 
-1. 用 USB 连接 DualSense，Windows「设置 → 系统 → 声音 → 输入」把默认输入设备设为 **耳机式麦克风 (DualSense Wireless Controller)**
-2. 第一次用 `Win+H` 时按系统提示启用「语音键入」（中文需联网）
-3. 光标放到输入框里，**按一下触摸板** → 开始听写，说话 → 文字自动输入；**再按一下触摸板** → 关闭语音输入
-4. 配合 △（Enter）发送消息、Options（Backspace）退格，可以完全用嘴 + 手柄打字
+1. Connect DualSense via USB; in Windows Settings → System → Sound → Input set the default input device to **Headset Microphone (DualSense Wireless Controller)**
+2. The first time `Win+H` is used, follow the prompt to enable Voice typing (Chinese needs internet)
+3. Put the cursor in a text field and **press the touchpad** → dictation starts; speak → text is typed; **press the touchpad again** to stop
+4. Combined with △ (Enter) to send and Options (Backspace) to erase, you can chat with just your voice + controller
 
-> 注意：`SendInput` 无法向以管理员身份运行的窗口注入鼠标/键盘事件（Windows UIPI 限制）。如果需要在提权窗口里使用，请以管理员身份运行本程序。
+> Note: `SendInput` cannot inject mouse/keyboard events into elevated (administrator) windows (Windows UIPI). Run this app as administrator if you need it there.
 
-## 配置文件
+## Configuration
 
-配置文件在 exe 同目录 `settings.json`，首次运行自动生成；**推荐用设置窗口修改**，保存即时生效。想直接编辑 JSON 的话改完需重启程序：
+`settings.json` lives next to the exe and is created on first run; **the settings window is the recommended way to edit it** (applies immediately). If you edit the JSON directly, restart the app afterwards:
 
 ```json
 {
@@ -161,87 +169,91 @@
   "ControllerSlot": 0,
   "EnableDualSense": true,
   "DualSenseStickBoost": 1.0,
-  "DebugLog": false
+  "DebugLog": false,
+  "Language": "en"
 }
 ```
 
-### 动作字符串（`Bindings.*.Action` / `HoldAction`、`ModifierCombos`）
+### Action strings (`Bindings.*.Action` / `HoldAction`, `ModifierCombos`, `TouchSwipes`)
 
-| 写法 | 含义 |
+| Value | Meaning |
 | --- | --- |
-| `"None"` | 不映射 |
-| `"Mouse:Left"` `"Mouse:Right"` `"Mouse:Middle"` `"Mouse:Back"` `"Mouse:Forward"` | 鼠标键（按下手柄键=按下鼠标键，松开=松开，可拖拽） |
-| `"Wheel:Up"` `"Wheel:Down"` | 滚轮滚一格 |
-| `"Key:Enter"` `"Key:Esc"` `"Key:F4"` `"Key:Win"` `"Key:Ctrl+C"` `"Key:Alt+F4"` `"Key:Win+Ctrl+Left"` … | 键盘按键或快捷键（按下时发一次）；单独的 `Key:Win` 为 Win 键 |
-| `"Special:Voice"` | 开关 Windows 语音键入（Win+H） |
-| `"Special:TaskSwitcher"` | 打开 Alt+Tab 任务切换面板（配合长按动作；松开触发键 = 确认） |
-| `"Special:Modifier"` | 修饰键：按住时面键 A/B/X/Y 改走 `ModifierCombos` |
-| `"Window:MaximizeToggle"` | 当前前台窗口最大化 / 还原（切换） |
-| `"Window:Minimize"` | 当前前台窗口最小化 |
+| `"None"` | Do nothing |
+| `"Mouse:Left"` `"Mouse:Right"` `"Mouse:Middle"` `"Mouse:Back"` `"Mouse:Forward"` | Mouse buttons (pressing the pad button holds the mouse button, releasing releases it — supports drag) |
+| `"Wheel:Up"` `"Wheel:Down"` | One wheel notch |
+| `"Key:Enter"` `"Key:Esc"` `"Key:F4"` `"Key:Win"` `"Key:Ctrl+C"` `"Key:Alt+F4"` `"Key:Win+Ctrl+Left"` … | Keyboard key or shortcut (sent once on press); bare `Key:Win` is the Windows key |
+| `"Special:Voice"` | Toggle Windows voice typing (Win+H) |
+| `"Special:TaskSwitcher"` | Open the Alt+Tab switcher panel (as a hold action; releasing the trigger button confirms) |
+| `"Special:Modifier"` | Modifier key: while held, face buttons A/B/X/Y use `ModifierCombos` |
+| `"Window:MaximizeToggle"` | Maximize / restore the foreground window (toggle) |
+| `"Window:Minimize"` | Minimize the foreground window |
 
-支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Win`（单独作主键）、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
+Supported key names: `A`–`Z`, `0`–`9`, `F1`–`F12`, `Win` (as the main key), `Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`; modifiers `Ctrl` `Alt` `Shift` `Win`.
 
-### 其他字段
+### Other fields
 
-| 字段 | 默认值 | 说明 |
+| Field | Default | Description |
 | --- | --- | --- |
-| `Mapping.CursorStick` | `"Left"` | 哪根摇杆移动光标（`"Left"` / `"Right"`） |
-| `Mapping.ScrollStick` | `"Right"` | 哪根摇杆的上下控制滚轮（不能与 `CursorStick` 相同） |
-| `Mapping.TaskSwitcherUp/Down/Left/Right` | `Y` `A` `X` `B` | 切换面板中当方向键用的面键 |
-| `Deadzone` | `0.15` | 摇杆径向死区（0–1）。漂移大时调高，比如 `0.2` |
-| `CurveExponent` | `1.8` | 响应曲线指数，1 为线性，越大越容易微调 |
-| `MaxCursorSpeedPxPerSec` | `1200` | 光标摇杆推到底的基准光标速度（像素/秒），实际速度 = 该值 × 对应摇杆的灵敏度 |
-| `LeftStickSensitivity` / `RightStickSensitivity` | `1.6` | 左右摇杆灵敏度倍率（作用于摇杆当前负责的功能） |
-| `TriggerPressThreshold` / `TriggerReleaseThreshold` | `128` / `90` | 扳机（LT/RT）按下 / 松开阈值（0–255，回滞防抖） |
-| `MaxScrollNotchesPerSec` | `12` | 滚轮摇杆推到底的基准滚动速度（格/秒），实际速度 = 该值 × 对应摇杆的灵敏度 |
-| `TaskSwitcherStickThreshold` | `0.2` | 切换面板中右摇杆摆动多大算一次方向输入（0–1）；每次拨动一格，需回中（低于阈值一半）后才能再拨 |
-| `BackspaceRepeatDelayMs` | `400` | 按住连发多久后开始连续触发（毫秒） |
-| `BackspaceRepeatMs` | `50` | 连续触发间隔（毫秒） |
-| `PollIntervalMs` | `4` | 手柄轮询间隔（毫秒） |
-| `ControllerSlot` | `0` | 读取的 XInput 槽位（0–3） |
-| `EnableDualSense` | `true` | 是否同时读取 USB 连接的 DualSense 手柄 |
-| `DualSenseStickBoost` | `1.0` | DualSense 摇杆增益（0.5–3.0）：`1.0` 不加速、与 Xbox 同量程；`1.2` 等让光标/滚轮更早到全速 |
-| `DebugLog` | `false` | 为 `true` 时在 exe 旁写 debug.log 诊断日志 |
+| `Mapping.CursorStick` | `"Left"` | Stick that moves the cursor (`"Left"` / `"Right"`) |
+| `Mapping.ScrollStick` | `"Right"` | Stick whose vertical axis scrolls (must differ from `CursorStick`) |
+| `Mapping.TaskSwitcherUp/Down/Left/Right` | `Y` `A` `X` `B` | Face buttons used as arrow keys in the switcher panel |
+| `Deadzone` | `0.15` | Radial stick deadzone (0–1). Raise it (e.g. `0.2`) if the cursor drifts at rest |
+| `CurveExponent` | `1.8` | Response curve exponent; 1 = linear, higher = finer control near center |
+| `MaxCursorSpeedPxPerSec` | `1200` | Base cursor speed at full deflection (px/s); actual = value × that stick's sensitivity |
+| `LeftStickSensitivity` / `RightStickSensitivity` | `1.6` | Sensitivity multiplier for the left/right stick |
+| `TriggerPressThreshold` / `TriggerReleaseThreshold` | `128` / `90` | Trigger press / release thresholds (0–255, hysteresis) |
+| `MaxScrollNotchesPerSec` | `12` | Base scroll speed at full deflection (notches/s); actual = value × that stick's sensitivity |
+| `TaskSwitcherStickThreshold` | `0.2` | Right-stick deflection to step in the switcher panel (0–1); one step per push, re-center (below half) before pushing again |
+| `BackspaceRepeatDelayMs` | `400` | Delay before repeat-while-held starts (ms) |
+| `BackspaceRepeatMs` | `50` | Interval between repeats (ms) |
+| `PollIntervalMs` | `4` | Gamepad polling interval (ms) |
+| `ControllerSlot` | `0` | XInput slot to read (0–3) |
+| `EnableDualSense` | `true` | Also read a USB-connected DualSense |
+| `DualSenseStickBoost` | `1.0` | DualSense stick gain (0.5–3.0): `1.0` = same range as Xbox; `1.2` reaches full speed earlier |
+| `DebugLog` | `false` | Write `debug.log` next to the exe for diagnostics |
+| `Language` | `"en"` | UI language: `"en"` (English, default), `"zh"` (简体中文), `"auto"` (follow system) |
 
-## 从源码构建
+## Build from source
 
-需要 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)。
+Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ```bash
-# 调试运行
+# Run
 dotnet run -c Release
 
-# 发布单文件 exe（输出到 dist/ControllerMouse.exe）
+# Publish single-file exe (output: dist/ControllerMouse.exe)
 dotnet publish -c Release -r win-x64 --self-contained true ^
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true ^
   -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist
 ```
 
-(在 PowerShell / bash 中把 `^` 换成反斜杠 `\` 或写在同一行。)
+(In PowerShell / bash replace `^` with a backslash `\` or put it on one line.)
 
-## 项目结构
+## Project layout
 
 ```
-ControllerMouse.csproj   项目文件（根目录即项目目录）
-Program.cs               入口：单实例互斥 + 启动托盘应用
-TrayApp.cs               托盘图标、菜单、后台轮询线程、设置窗口的打开与应用
-SettingsForm.cs          图形设置窗口：每键一行映射编辑、键位录制、长按/连发、手感参数
-MappingEngine.cs         核心映射引擎：按 Bindings 表执行动作 + 摇杆光标/滚轮 + 任务切换面板
-KeyCombo.cs              键盘按键/快捷键解析与格式化（"Ctrl+Shift+T" 等）
-DualSenseReader.cs       原始 HID 读取 PS5 DualSense（USB 报告 0x01），转成与 XInput 相同的状态结构
-MouseInput.cs            SendInput P/Invoke 封装（鼠标/键盘/组合键）
-XInputApi.cs             xinput1_4.dll P/Invoke 封装（XInputGetState）
-Settings.cs              settings.json 结构、默认值、校验与动作字符串工具
-DebugLog.cs              可选诊断日志
-probe/                   开发期诊断工具（对比 XInput / Windows.Gaming.Input / 原始 HID 报告）
+ControllerMouse.csproj   project file (repo root is the project directory)
+Program.cs               entry point: single-instance mutex + tray app
+TrayApp.cs               tray icon, menu, polling thread, opening/applying the settings window
+SettingsForm.cs          settings window: per-button editor, key recorder, hold/repeat, tuning tab
+MappingEngine.cs         core engine: executes the Bindings table, sticks to cursor/scroll, task switcher
+KeyCombo.cs              parse/format key and shortcut strings ("Ctrl+Shift+T", "Win"…)
+Localization.cs          tiny zh/en UI localization helper
+DualSenseReader.cs       raw HID reader for PS5 DualSense (USB report 0x01, incl. touchpad swipes)
+WindowControl.cs         Win32 foreground window maximize/restore/minimize
+MouseInput.cs            SendInput P/Invoke (mouse / keyboard / combos)
+XInputApi.cs             xinput1_4.dll P/Invoke (XInputGetState)
+Settings.cs              settings schema, defaults, validation, action-string helpers
+DebugLog.cs              optional diagnostic log
+probe/                   dev diagnostic tool (XInput vs Windows.Gaming.Input vs raw HID reports)
 ```
 
-## 故障排查
+## Troubleshooting
 
-- **托盘显示"未连接手柄"**：Xbox 手柄先在 Steam 或 `joy.cpl` 里确认能被系统识别（蓝牙连接的 Xbox 手柄偶尔会"系统里看得见但 XInput 读不到"，关掉手柄重新开机即可，必要时蓝牙设置里删除设备后重新配对）；DualSense 请确认用 USB 连接并出现在设备管理器里。
-- **DualSense 触摸板按了没反应 / 语音不工作**：确认默认输入设备已设为「耳机式麦克风 (DualSense Wireless Controller)」，并且 Windows 的语音键入（Win+H）已启用且联网；也可以先在键盘上按 Win+H 看系统语音键入本身是否正常。
-- **静止时光标自己飘 / 滚轮自己动**：调高 `Deadzone`（例如 `0.2`）。
-- **慢推滚轮在某些老程序里没反应**：部分旧式 Win32 控件只认整格（120 单位）的滚轮事件。
-- **在管理员窗口里不生效**：以管理员身份运行本程序。
-- **十字键在资源管理器里会移动选中项**：那是别的程序（如 Steam 大屏）把十字键映射成了键盘方向键，可在对应软件里关掉手柄桌面布局。
-- **DualSense 摇杆速度想再调**：改 `DualSenseStickBoost`（默认 `1.0` 不加速，`1.2` 更快）。
+- **Tray shows "No controller"**: for Xbox controllers check `joy.cpl` or Steam first (Bluetooth Xbox controllers sometimes need to be power-cycled or re-paired); for DualSense make sure it is connected via USB and shown in Device Manager.
+- **DualSense touchpad does nothing / voice not working**: set the default input device to "Headset Microphone (DualSense Wireless Controller)", enable Windows Voice typing (Win+H) and go online; try Win+H on the keyboard to verify.
+- **Cursor drifts / wheel scrolls by itself at rest**: raise `Deadzone` (e.g. `0.2`).
+- **Slow wheel scrolling does nothing in some legacy apps**: some old Win32 controls only accept full-notch (120-unit) wheel events.
+- **Doesn't work in administrator windows**: run this app as administrator.
+- **D-Pad moves the selection in Explorer by itself**: another app (e.g. Steam Big Picture) mapped the D-Pad to keyboard arrow keys — turn off the controller desktop layout there.
+- **DualSense stick speed**: adjust `DualSenseStickBoost` (default `1.0`, `1.2` is faster).

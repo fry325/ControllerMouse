@@ -174,6 +174,9 @@ public sealed class Settings
     /// <summary>When true, writes a diagnostic log (debug.log next to the exe).</summary>
     public bool DebugLog { get; set; } = false;
 
+    /// <summary>UI language: "en" (English, default), "zh" (Chinese) or "auto" (follow Windows display language).</summary>
+    public string Language { get; set; } = "en";
+
     /// <summary>When true, also reads a Sony DualSense (PS5) controller over USB HID.</summary>
     public bool EnableDualSense { get; set; } = true;
 
@@ -361,5 +364,7 @@ public sealed class Settings
         PollIntervalMs = Math.Clamp(PollIntervalMs, 1, 50);
         ControllerSlot = Math.Min(ControllerSlot, 3);
         DualSenseStickBoost = Math.Clamp(DualSenseStickBoost, 0.5, 3.0);
+        Language = (Language ?? "en").Trim().ToLowerInvariant();
+        if (Language != "auto" && Language != "zh" && Language != "en") Language = "en";
     }
 }

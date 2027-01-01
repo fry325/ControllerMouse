@@ -9,6 +9,8 @@ internal sealed class TrayApp : ApplicationContext
     private readonly MappingEngine _engine;
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _pauseItem;
+    private readonly ToolStripMenuItem _settingsItem;
+    private readonly ToolStripMenuItem _exitItem;
     private readonly Thread _worker;
     private DualSenseReader? _dualSense;
     private SettingsForm? _settingsForm;
@@ -47,6 +49,7 @@ internal sealed class TrayApp : ApplicationContext
     public TrayApp()
     {
         _settings = Settings.Load(Settings.DefaultPath);
+        Localization.Configure(_settings.Language);
         DebugLog.Enabled = _settings.DebugLog;
         _engine = new MappingEngine(_settings);
         if (_settings.EnableDualSense)
@@ -54,17 +57,19 @@ internal sealed class TrayApp : ApplicationContext
             _dualSense = new DualSenseReader(_settings.DualSenseStickBoost);
         }
 
-        _pauseItem = new ToolStripMenuItem("暂停映射", null, (_, _) => TogglePause());
+        _pauseItem = new ToolStripMenuItem(Localization.T("暂停映射", "Pause mapping"), null, (_, _) => TogglePause());
+        _settingsItem = new ToolStripMenuItem(Localization.T("设置…", "Settings…"), null, (_, _) => ShowSettings());
+        _exitItem = new ToolStripMenuItem(Localization.T("退出", "Exit"), null, (_, _) => ExitApp());
         var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem("设置…", null, (_, _) => ShowSettings()));
+        menu.Items.Add(_settingsItem);
         menu.Items.Add(_pauseItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("退出", null, (_, _) => ExitApp()));
+        menu.Items.Add(_exitItem);
 
         _icon = new NotifyIcon
         {
             Icon = LoadAppIcon(SystemInformation.SmallIconSize),
-            Text = "手柄鼠标映射",
+            Text = "ControllerMouse",
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -124,6 +129,9 @@ internal sealed class TrayApp : ApplicationContext
 
     private void ApplySettings(Settings settings)
     {
+        Localization.Configure(settings.Language);
+        _settingsItem.Text = Localization.T("设置…", "Settings…");
+        _exitItem.Text = Localization.T("退出", "Exit");
         DebugLog.Enabled = settings.DebugLog;
         _engine.Reload();
 
@@ -241,8 +249,10 @@ internal sealed class TrayApp : ApplicationContext
     private void UpdateTooltip()
     {
         // NotifyIcon.Text is limited to 63 characters.
-        string status = _paused ? "已暂停" : (_connected ? "运行中" : "未连接手柄");
-        _icon.Text = $"手柄鼠标映射 - {status}";
-        _pauseItem.Text = _paused ? "恢复映射" : "暂停映射";
+        string status = _paused
+            ? Localization.T("已暂停", "Paused")
+            : (_connected ? Localization.T("运行中", "Running") : Localization.T("未连接手柄", "No controller"));
+        _icon.Text = Localization.T($"手柄鼠标映射 - {status}", $"ControllerMouse - {status}");
+        _pauseItem.Text = _paused ? Localization.T("恢复映射", "Resume mapping") : Localization.T("暂停映射", "Pause mapping");
     }
 }

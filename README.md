@@ -10,6 +10,12 @@
   <img src="docs/controllermouse_gui.png" width="620" alt="ControllerMouse 设置窗口" />
 </p>
 
+## 下载
+
+不想自己编译？直接到 [Releases](../../releases/latest) 页面下载 `ControllerMouse.exe`（单文件、约 70MB、自带 .NET 运行时），双击即可运行，无需安装。支持 Windows 10 / 11 x64。
+
+> 首次运行如果 Windows SmartScreen 提示"已保护你的电脑 / 未知发布者"：点「更多信息」→「仍要运行」即可（个人开源项目未做代码签名，属正常现象）。
+
 ## 默认映射（Xbox / DualSense）
 
 | 系统动作 | 手柄输入 | 按键 / 组合键 |

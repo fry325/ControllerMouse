@@ -23,6 +23,25 @@ internal sealed class TrayApp : ApplicationContext
     [DllImport("winmm.dll")]
     private static extern uint timeEndPeriod(uint uMilliseconds);
 
+    /// <summary>Loads the application icon embedded in the exe (multi-size app.ico).</summary>
+    public static Icon LoadAppIcon(Size size)
+    {
+        try
+        {
+            var asm = typeof(TrayApp).Assembly;
+            using var s = asm.GetManifestResourceStream("ControllerMouse.app.ico");
+            if (s != null)
+            {
+                return new Icon(s, size);
+            }
+        }
+        catch
+        {
+            // fall through to the system icon
+        }
+        return SystemIcons.Application;
+    }
+
     public TrayApp()
     {
         _settings = Settings.Load(Settings.DefaultPath);
@@ -42,7 +61,7 @@ internal sealed class TrayApp : ApplicationContext
 
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadAppIcon(SystemInformation.SmallIconSize),
             Text = "手柄鼠标映射",
             ContextMenuStrip = menu,
             Visible = true,

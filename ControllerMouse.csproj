@@ -10,12 +10,14 @@
     <AssemblyName>ControllerMouse</AssemblyName>
     <RootNamespace>ControllerMouse</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- probe/ is a separate diagnostic tool with its own project file. -->
     <Compile Remove="probe/**" />
     <None Remove="probe/**" />
+    <EmbeddedResource Include="app.ico" LogicalName="ControllerMouse.app.ico" />
   </ItemGroup>
 
 </Project>

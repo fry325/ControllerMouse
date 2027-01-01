@@ -237,6 +237,7 @@ internal sealed class SettingsForm : Form
         _exit = exit;
 
         Text = "ControllerMouse 设置";
+        Icon = TrayApp.LoadAppIcon(new Size(32, 32));
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

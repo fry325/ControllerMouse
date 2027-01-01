@@ -23,7 +23,7 @@
 | 按住 L2 / LT（修饰键）+ ○ / B | Alt+F4（关闭窗口） |
 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4（关闭标签页） |
 | 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H） |
-| 十字键 上 / 下 / 左 / 右 | 键盘方向键 ↑ / ↓ / ← / → |
+| 十字键 上 / 下 / 左 / 右 | 键盘方向键 ↑ / ↓ / ← / →（按住连发，像键盘按住方向键） |
 
 按住 L2 期间，面键 A/B/X/Y 的单键功能（左键/后退/前进/Enter）会被屏蔽，只响应"L2+面键"的组合；L2 单独按没有任何动作。L2 + ✕、L2 + □ 为空闲组合位。
 
@@ -109,10 +109,10 @@
     "RightThumb":  { "Action": "Key:Ctrl+V",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "Back":        { "Action": "Key:Esc",      "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "Start":       { "Action": "Key:Backspace","HoldAction": "None",            "HoldMs": 500, "Repeat": true },
-    "DPadUp":      { "Action": "Key:Up",    "HoldAction": "None", "HoldMs": 500, "Repeat": false },
-    "DPadDown":    { "Action": "Key:Down",  "HoldAction": "None", "HoldMs": 500, "Repeat": false },
-    "DPadLeft":    { "Action": "Key:Left",  "HoldAction": "None", "HoldMs": 500, "Repeat": false },
-    "DPadRight":   { "Action": "Key:Right", "HoldAction": "None", "HoldMs": 500, "Repeat": false },
+    "DPadUp":      { "Action": "Key:Up",    "HoldAction": "None", "HoldMs": 500, "Repeat": true },
+    "DPadDown":    { "Action": "Key:Down",  "HoldAction": "None", "HoldMs": 500, "Repeat": true },
+    "DPadLeft":    { "Action": "Key:Left",  "HoldAction": "None", "HoldMs": 500, "Repeat": true },
+    "DPadRight":   { "Action": "Key:Right", "HoldAction": "None", "HoldMs": 500, "Repeat": true },
     "Touchpad":    { "Action": "Special:Voice", "HoldAction": "None",           "HoldMs": 500, "Repeat": false },
     "Mute":        { "Action": "None", "HoldAction": "None", "HoldMs": 500, "Repeat": false }
   },

@@ -186,6 +186,7 @@
 | `"Special:Modifier"` | 修饰键：按住时面键 A/B/X/Y 改走 `ModifierCombos` |
 | `"Window:MaximizeToggle"` | 当前前台窗口最大化 / 还原（切换） |
 | `"Window:Minimize"` | 当前前台窗口最小化 |
+| `"Special:Screenshot"` | 截屏（发送 Win+Shift+S：区域截图） |
 
 支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Win`（单独作主键）、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
 

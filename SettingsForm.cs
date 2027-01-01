@@ -23,6 +23,7 @@ internal sealed class SettingsForm : Form
         WindowMaxToggle,
         WindowMin,
         WinKey,
+        Screenshot,
     }
 
     private static string[] ActionNames() => new[]
@@ -42,6 +43,7 @@ internal sealed class SettingsForm : Form
         T("窗口最大化/还原", "Maximize / restore window"),
         T("窗口最小化", "Minimize window"),
         T("Win 键", "Win key"),
+        T("截屏 (Win+Shift+S)", "Screenshot (Win+Shift+S)"),
     };
 
     private enum ControllerMode
@@ -201,6 +203,7 @@ internal sealed class SettingsForm : Form
                 UiAction.WindowMaxToggle => Actions.WindowMaximizeToggle,
                 UiAction.WindowMin => Actions.WindowMinimize,
                 UiAction.WinKey => "Key:Win",
+                UiAction.Screenshot => Actions.Screenshot,
                 _ => Actions.None,
             };
         }
@@ -239,6 +242,7 @@ internal sealed class SettingsForm : Form
                     Actions.WindowMaximizeToggle => UiAction.WindowMaxToggle,
                     Actions.WindowMinimize => UiAction.WindowMin,
                     "Key:Win" => UiAction.WinKey,
+                    Actions.Screenshot => UiAction.Screenshot,
                     _ => UiAction.None,
                 };
             }

@@ -187,6 +187,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 | `"Special:Modifier"` | Modifier key: while held, face buttons A/B/X/Y use `ModifierCombos` |
 | `"Window:MaximizeToggle"` | Maximize / restore the foreground window (toggle) |
 | `"Window:Minimize"` | Minimize the foreground window |
+| `"Special:Screenshot"` | Take a screenshot (sends Win+Shift+S: region snip) |
 
 Supported key names: `A`–`Z`, `0`–`9`, `F1`–`F12`, `Win` (as the main key), `Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`; modifiers `Ctrl` `Alt` `Shift` `Win`.
 

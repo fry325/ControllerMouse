@@ -357,6 +357,9 @@ internal sealed class MappingEngine
             case Actions.WindowMinimize:
                 WindowControl.Minimize();
                 return;
+            case Actions.Screenshot:
+                MouseInput.TapCombo("Win+Shift+S");
+                return;
         }
 
         if (action.StartsWith("Key:", StringComparison.Ordinal))

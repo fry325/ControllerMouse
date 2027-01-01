@@ -64,12 +64,14 @@ public static class Actions
     public const string Modifier = "Special:Modifier";
     public const string WindowMaximizeToggle = "Window:MaximizeToggle";
     public const string WindowMinimize = "Window:Minimize";
+    public const string Screenshot = "Special:Screenshot";
 
     public static bool IsValid(string? action)
     {
         if (string.IsNullOrWhiteSpace(action)) return false;
         if (action == None) return true;
         if (action == Voice || action == TaskSwitcher || action == Modifier) return true;
+        if (action == Screenshot) return true;
         if (action == WindowMaximizeToggle || action == WindowMinimize) return true;
         if (action == MouseLeft || action == MouseRight || action == MouseMiddle ||
             action == MouseBack || action == MouseForward || action == WheelUp || action == WheelDown) return true;

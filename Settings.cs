@@ -62,12 +62,15 @@ public static class Actions
     public const string Voice = "Special:Voice";
     public const string TaskSwitcher = "Special:TaskSwitcher";
     public const string Modifier = "Special:Modifier";
+    public const string WindowMaximizeToggle = "Window:MaximizeToggle";
+    public const string WindowMinimize = "Window:Minimize";
 
     public static bool IsValid(string? action)
     {
         if (string.IsNullOrWhiteSpace(action)) return false;
         if (action == None) return true;
         if (action == Voice || action == TaskSwitcher || action == Modifier) return true;
+        if (action == WindowMaximizeToggle || action == WindowMinimize) return true;
         if (action == MouseLeft || action == MouseRight || action == MouseMiddle ||
             action == MouseBack || action == MouseForward || action == WheelUp || action == WheelDown) return true;
         if (action.StartsWith("Key:", StringComparison.Ordinal))
@@ -122,6 +125,12 @@ public sealed class Settings
     /// (A, B, X, Y). Values are action strings, e.g. "Key:Alt+F4". "None" = no combo.
     /// </summary>
     public Dictionary<string, string> ModifierCombos { get; set; } = new();
+
+    /// <summary>
+    /// Touchpad swipe gestures while the modifier button (L2) is held (DualSense only),
+    /// keyed by "SwipeUp" / "SwipeDown" / "SwipeLeft" / "SwipeRight".
+    /// </summary>
+    public Dictionary<string, string> TouchSwipes { get; set; } = new();
 
     /// <summary>Radial deadzone for both sticks, in normalized units (0..1).</summary>
     public double Deadzone { get; set; } = 0.15;
@@ -212,6 +221,14 @@ public sealed class Settings
         ["B"] = "Key:Alt+F4",  // L2 + ○ (cross/non-Xbox B position) -> close window
         ["X"] = Actions.None,
         ["Y"] = "Key:Ctrl+F4", // L2 + △ -> close tab
+    };
+
+    public static Dictionary<string, string> DefaultTouchSwipes() => new()
+    {
+        ["SwipeUp"] = Actions.WindowMaximizeToggle,  // L2 + swipe up -> maximize / restore
+        ["SwipeDown"] = Actions.WindowMinimize,      // L2 + swipe down -> minimize
+        ["SwipeLeft"] = Actions.None,
+        ["SwipeRight"] = Actions.None,
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -313,6 +330,20 @@ public sealed class Settings
             else
             {
                 ModifierCombos[face] = Actions.Normalize(ModifierCombos[face]);
+            }
+        }
+
+        TouchSwipes ??= new Dictionary<string, string>();
+        var defaultSwipes = DefaultTouchSwipes();
+        foreach (var swipe in new[] { "SwipeUp", "SwipeDown", "SwipeLeft", "SwipeRight" })
+        {
+            if (!TouchSwipes.ContainsKey(swipe) || TouchSwipes[swipe] == null)
+            {
+                TouchSwipes[swipe] = defaultSwipes[swipe];
+            }
+            else
+            {
+                TouchSwipes[swipe] = Actions.Normalize(TouchSwipes[swipe]);
             }
         }
 

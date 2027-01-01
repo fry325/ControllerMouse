@@ -273,6 +273,32 @@ internal sealed class MappingEngine
     private static bool HasHoldAction(ButtonBinding def) =>
         !string.IsNullOrEmpty(def.HoldAction) && def.HoldAction != Actions.None;
 
+    /// <summary>
+    /// Called from the poller when the DualSense touchpad recognised a swipe
+    /// ("Up" / "Down" / "Left" / "Right"). Fires the configured action while the
+    /// modifier input (L2) is held.
+    /// </summary>
+    public void OnTouchSwipe(string direction)
+    {
+        lock (_sync)
+        {
+            if (_switcherActive)
+            {
+                return;
+            }
+            if (_modifier == null || !_modifier.Down)
+            {
+                return;
+            }
+            string key = "Swipe" + direction;
+            if (_settings.TouchSwipes.TryGetValue(key, out var action) && !string.IsNullOrEmpty(action) && action != Actions.None)
+            {
+                DebugLog.Write($"touch swipe {direction} -> {action}");
+                ExecuteAction(action);
+            }
+        }
+    }
+
     private void PressAction(BindingRuntime rt, string action)
     {
         if (IsMouseButtonAction(action))
@@ -324,6 +350,12 @@ internal sealed class MappingEngine
                 BeginTaskSwitcher();
                 return;
             case Actions.Modifier:
+                return;
+            case Actions.WindowMaximizeToggle:
+                WindowControl.ToggleMaximizeRestore();
+                return;
+            case Actions.WindowMinimize:
+                WindowControl.Minimize();
                 return;
         }
 

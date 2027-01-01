@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 
 namespace ControllerMouse;
@@ -25,12 +26,23 @@ internal sealed class DualSenseReader
     private readonly Thread _thread;
     private readonly double _stickBoost;
     private readonly object _sync = new();
+    private readonly ConcurrentQueue<string> _swipes = new();
+
+    // Touchpad swipe detection (point 1).
+    private bool _touchActive;
+    private bool _touchFired;
+    private int _touchStartX;
+    private int _touchStartY;
+    private long _lastSwipeMs;
     private XInputGamepad _latest;
     private volatile bool _connected;
     private volatile bool _running = true;
     private IntPtr _handle = new(-1);
 
     public bool Connected => _connected;
+
+    /// <summary>Pops the next recognised touchpad swipe ("Up" / "Down" / "Left" / "Right"), if any.</summary>
+    public bool TryDequeueSwipe(out string direction) => _swipes.TryDequeue(out direction!);
 
     public DualSenseReader(double stickBoost)
     {
@@ -173,6 +185,16 @@ internal sealed class DualSenseReader
         if ((b2 & 0x04) != 0) buttons |= XInputButtons.Mute;     // mute button
         // b2 bit0 = PS button: not mapped
 
+        // Touchpad point 1: byte 33 = contact id (bit7 set = not touching),
+        // bytes 34..36 = x/y packed (x: 0..1919, y: 0..943, y grows downward).
+        if (len >= 37)
+        {
+            bool touching = (buf[33] & 0x80) == 0;
+            int tx = buf[34] | ((buf[35] & 0x0F) << 8);
+            int ty = (buf[35] >> 4) | (buf[36] << 4);
+            UpdateTouch(touching, tx, ty);
+        }
+
         var g = new XInputGamepad
         {
             sThumbLX = ScaleX(buf[1]),
@@ -197,6 +219,55 @@ internal sealed class DualSenseReader
     private short ScaleX(byte v) => (short)Math.Clamp((v - 128) * AxisUnit * _stickBoost, -32768, 32767);
 
     private short ScaleY(byte v) => (short)Math.Clamp((128 - v) * AxisUnit * _stickBoost, -32768, 32767);
+
+    private void UpdateTouch(bool touching, int x, int y)
+    {
+        if (!touching)
+        {
+            _touchActive = false;
+            _touchFired = false;
+            return;
+        }
+
+        if (!_touchActive)
+        {
+            _touchActive = true;
+            _touchFired = false;
+            _touchStartX = x;
+            _touchStartY = y;
+            return;
+        }
+
+        if (_touchFired)
+        {
+            return;
+        }
+
+        int dx = x - _touchStartX;
+        int dy = y - _touchStartY;
+        int adx = Math.Abs(dx);
+        int ady = Math.Abs(dy);
+
+        // Swipe thresholds: ~16% of the pad width (1920) / ~19% of its height (943).
+        const int swipeX = 300;
+        const int swipeY = 180;
+        if (adx < swipeX && ady < swipeY)
+        {
+            return;
+        }
+
+        _touchFired = true;
+        string dir = adx >= ady
+            ? (dx > 0 ? "Right" : "Left")
+            : (dy < 0 ? "Up" : "Down"); // y grows downward, so smaller y = finger moved up
+
+        long now = Environment.TickCount64;
+        if (now - _lastSwipeMs >= 250)
+        {
+            _lastSwipeMs = now;
+            _swipes.Enqueue(dir);
+        }
+    }
 
     private static string? FindDevicePath()
     {

@@ -350,7 +350,7 @@ static class HidProbe
             }
             _lastReport = cur;
         }
-        var hex = BitConverter.ToString(buf, 0, (int)Math.Min(n, 32));
+        var hex = BitConverter.ToString(buf, 0, (int)Math.Min(n, 48));
         Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] report #{count} len={n}: {hex}");
     }
 }

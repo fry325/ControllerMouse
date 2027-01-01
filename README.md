@@ -22,6 +22,8 @@
 | 长按 L1 / LB (0.5 秒) | 打开 Alt+Tab 任务切换面板；按住期间右摇杆上下左右摆动（或 Y/A/X/B）= 方向键，每推一次走一格、回中才能再推；松开 L1 = 确认切换。面板打开期间鼠标/滚轮/点击/键盘映射全部暂停 |
 | 按住 L2 / LT（修饰键）+ ○ / B | Alt+F4（关闭窗口） |
 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4（关闭标签页） |
+| 按住 L2 / LT + 触摸板上滑（DualSense） | 当前窗口最大化 / 还原（切换） |
+| 按住 L2 / LT + 触摸板下滑（DualSense） | 当前窗口最小化 |
 | 触摸板按压（DualSense） | 开关 Windows 语音键入（Win+H） |
 | 十字键 上 / 下 / 左 / 右 | 键盘方向键 ↑ / ↓ / ← / →（按住连发，像键盘按住方向键） |
 
@@ -122,6 +124,12 @@
     "X": "None",
     "Y": "Key:Ctrl+F4"
   },
+  "TouchSwipes": {
+    "SwipeUp": "Window:MaximizeToggle",
+    "SwipeDown": "Window:Minimize",
+    "SwipeLeft": "None",
+    "SwipeRight": "None"
+  },
   "Deadzone": 0.15,
   "CurveExponent": 1.8,
   "MaxCursorSpeedPxPerSec": 1200,
@@ -152,6 +160,8 @@
 | `"Special:Voice"` | 开关 Windows 语音键入（Win+H） |
 | `"Special:TaskSwitcher"` | 打开 Alt+Tab 任务切换面板（配合长按动作；松开触发键 = 确认） |
 | `"Special:Modifier"` | 修饰键：按住时面键 A/B/X/Y 改走 `ModifierCombos` |
+| `"Window:MaximizeToggle"` | 当前前台窗口最大化 / 还原（切换） |
+| `"Window:Minimize"` | 当前前台窗口最小化 |
 
 支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
 

@@ -19,12 +19,15 @@ internal sealed class SettingsForm : Form
         Voice,
         TaskSwitcher,
         Modifier,
+        WindowMaxToggle,
+        WindowMin,
     }
 
     private static readonly string[] UiActionNames =
     {
         "不映射", "鼠标左键", "鼠标右键", "鼠标中键", "鼠标后退", "鼠标前进",
         "滚轮上滚", "滚轮下滚", "键盘按键/快捷键", "语音输入", "任务切换", "修饰键",
+        "窗口最大化/还原", "窗口最小化",
     };
 
     private static readonly Dictionary<string, string> ButtonLabels = new()
@@ -159,6 +162,8 @@ internal sealed class SettingsForm : Form
                 UiAction.Voice => Actions.Voice,
                 UiAction.TaskSwitcher => Actions.TaskSwitcher,
                 UiAction.Modifier => Actions.Modifier,
+                UiAction.WindowMaxToggle => Actions.WindowMaximizeToggle,
+                UiAction.WindowMin => Actions.WindowMinimize,
                 _ => Actions.None,
             };
         }
@@ -186,6 +191,8 @@ internal sealed class SettingsForm : Form
                     Actions.Voice => UiAction.Voice,
                     Actions.TaskSwitcher => UiAction.TaskSwitcher,
                     Actions.Modifier => UiAction.Modifier,
+                    Actions.WindowMaximizeToggle => UiAction.WindowMaxToggle,
+                    Actions.WindowMinimize => UiAction.WindowMin,
                     _ => UiAction.None,
                 };
             }
@@ -213,6 +220,7 @@ internal sealed class SettingsForm : Form
 
     private readonly List<BindingRow> _rows = new();
     private readonly Dictionary<string, RecorderBox> _comboBoxes = new();
+    private readonly List<(string Key, ActionEditor Editor)> _swipeEditors = new();
     private readonly Dictionary<string, Func<Settings, double>> _getters = new();
     private readonly Dictionary<string, Action<Settings, double>> _setters = new();
     private readonly List<(string Key, NumericUpDown Box, string Label)> _numericFields = new();
@@ -333,6 +341,28 @@ internal sealed class SettingsForm : Form
             flow.Controls.Add(clearBtn);
             table.Controls.Add(flow, 1, rowIndex);
             _comboBoxes[face] = box;
+            rowIndex++;
+        }
+
+        // Touchpad swipe gestures (DualSense only, fired while the modifier is held)
+        var swipeHeader = new Label { Text = "L2 手势（DualSense 触摸板滑动，需按住 L2 修饰键）", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        table.Controls.Add(swipeHeader, 0, rowIndex);
+        table.SetColumnSpan(swipeHeader, 2);
+        rowIndex++;
+
+        var swipeNames = new (string Key, string Label)[]
+        {
+            ("SwipeUp", "L2 + 触摸板上滑"),
+            ("SwipeDown", "L2 + 触摸板下滑"),
+            ("SwipeLeft", "L2 + 触摸板左滑"),
+            ("SwipeRight", "L2 + 触摸板右滑"),
+        };
+        foreach (var (key, lab) in swipeNames)
+        {
+            table.Controls.Add(new Label { Text = lab, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
+            var editor = CreateActionEditor();
+            table.Controls.Add(editor.Panel, 1, rowIndex);
+            _swipeEditors.Add((key, editor));
             rowIndex++;
         }
 
@@ -510,6 +540,11 @@ internal sealed class SettingsForm : Form
             box.SetCombo(v.StartsWith("Key:", StringComparison.Ordinal) ? v.Substring(4) : "");
         }
 
+        foreach (var (key, editor) in _swipeEditors)
+        {
+            editor.SetAction(s.TouchSwipes.TryGetValue(key, out var act) ? act : Actions.None);
+        }
+
         foreach (var (key, box, label) in _numericFields)
         {
             if (_getters.TryGetValue(label, out var g))
@@ -552,6 +587,12 @@ internal sealed class SettingsForm : Form
         foreach (var (face, box) in _comboBoxes)
         {
             s.ModifierCombos[face] = box.Combo.Length == 0 ? Actions.None : "Key:" + box.Combo;
+        }
+
+        s.TouchSwipes = new Dictionary<string, string>();
+        foreach (var (key, editor) in _swipeEditors)
+        {
+            s.TouchSwipes[key] = Actions.Normalize(editor.GetAction());
         }
 
         foreach (var (key, box, label) in _numericFields)

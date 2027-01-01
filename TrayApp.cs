@@ -179,6 +179,17 @@ internal sealed class TrayApp : ApplicationContext
                     UpdateTooltip();
                 }
 
+                if (_dualSense != null)
+                {
+                    while (_dualSense.TryDequeueSwipe(out string swipeDir))
+                    {
+                        if (connected && !_paused)
+                        {
+                            _engine.OnTouchSwipe(swipeDir);
+                        }
+                    }
+                }
+
                 if (connected && !_paused)
                 {
                     XInputGamepad pad;

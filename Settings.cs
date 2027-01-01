@@ -217,9 +217,9 @@ public sealed class Settings
 
     public static Dictionary<string, string> DefaultModifierCombos() => new()
     {
-        ["A"] = Actions.None,
+        ["A"] = "Key:Win",     // L2 + ✕/Cross(A) -> Windows key
         ["B"] = "Key:Shift+2", // L2 + ○/B
-        ["X"] = "Key:Win",     // L2 + □/X -> Windows key
+        ["X"] = Actions.None,
         ["Y"] = "Key:Ctrl+F4", // L2 + △/Y -> close tab
     };
 

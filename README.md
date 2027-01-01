@@ -20,8 +20,8 @@
 | 按下右摇杆 R3 | Ctrl+V（粘贴） |
 | 点按 L1 / LB | 快速 Alt+Tab（直接切到上一个窗口） |
 | 长按 L1 / LB (0.5 秒) | 打开 Alt+Tab 任务切换面板；按住期间右摇杆上下左右摆动（或 Y/A/X/B）= 方向键，每推一次走一格、回中才能再推；松开 L1 = 确认切换。面板打开期间鼠标/滚轮/点击/键盘映射全部暂停 |
+| 按住 L2 / LT（修饰键）+ ✕ / A | Win 键（打开开始菜单） |
 | 按住 L2 / LT（修饰键）+ ○ / B | Shift+2（`@`） |
-| 按住 L2 / LT（修饰键）+ □ / X | Win 键（打开开始菜单） |
 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4（关闭标签页） |
 | 按住 L2 / LT + 触摸板上滑（DualSense） | 当前窗口最大化 / 还原（切换） |
 | 按住 L2 / LT + 触摸板下滑（DualSense） | 当前窗口最小化 |
@@ -121,9 +121,9 @@
     "Mute":        { "Action": "None", "HoldAction": "None", "HoldMs": 500, "Repeat": false }
   },
   "ModifierCombos": {
-    "A": "None",
+    "A": "Key:Win",
     "B": "Key:Shift+2",
-    "X": "Key:Win",
+    "X": "None",
     "Y": "Key:Ctrl+F4"
   },
   "TouchSwipes": {

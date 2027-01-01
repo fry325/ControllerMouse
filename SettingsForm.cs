@@ -286,7 +286,7 @@ internal sealed class SettingsForm : Form
     private System.Windows.Forms.Timer? _modeTimer;
 
     private readonly List<BindingRow> _rows = new();
-    private readonly Dictionary<string, RecorderBox> _comboBoxes = new();
+    private readonly List<(string Face, ActionEditor Editor)> _comboEditors = new();
     private readonly List<(string Key, ActionEditor Editor)> _swipeEditors = new();
     private readonly Dictionary<string, Func<Settings, double>> _getters = new();
     private readonly Dictionary<string, Action<Settings, double>> _setters = new();
@@ -451,20 +451,12 @@ internal sealed class SettingsForm : Form
             ("X", "L2 + □ (X/Square)"),
             ("Y", "L2 + △ (Y/Triangle)"),
         };
-        foreach (var (face, lab) in comboNames)
+        foreach (var (face, label2) in comboNames)
         {
-            table.Controls.Add(new Label { Text = lab, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
-            var box = new RecorderBox { Width = 190 };
-            var clearBtn = new Button { Text = "清除", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(50, 26), Margin = new Padding(4, 2, 0, 0) };
-            clearBtn.Click += (_, _) => box.SetCombo("");
-            var winBtn = new Button { Text = "Win", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(46, 26), Margin = new Padding(4, 2, 0, 0) };
-            winBtn.Click += (_, _) => box.SetCombo("Win");
-            var flow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0), WrapContents = false };
-            flow.Controls.Add(box);
-            flow.Controls.Add(clearBtn);
-            flow.Controls.Add(winBtn);
-            table.Controls.Add(flow, 1, rowIndex);
-            _comboBoxes[face] = box;
+            table.Controls.Add(new Label { Text = label2, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
+            var editor = CreateActionEditor();
+            table.Controls.Add(editor.Panel, 1, rowIndex);
+            _comboEditors.Add((face, editor));
             rowIndex++;
         }
 
@@ -658,10 +650,9 @@ internal sealed class SettingsForm : Form
             }
         }
 
-        foreach (var (face, box) in _comboBoxes)
+        foreach (var (face, editor) in _comboEditors)
         {
-            string v = s.ModifierCombos.TryGetValue(face, out var c) ? c : Actions.None;
-            box.SetCombo(v.StartsWith("Key:", StringComparison.Ordinal) ? v.Substring(4) : "");
+            editor.SetAction(s.ModifierCombos.TryGetValue(face, out var c) ? c : Actions.None);
         }
 
         foreach (var (key, editor) in _swipeEditors)
@@ -708,9 +699,9 @@ internal sealed class SettingsForm : Form
         }
 
         s.ModifierCombos = new Dictionary<string, string>();
-        foreach (var (face, box) in _comboBoxes)
+        foreach (var (face, editor) in _comboEditors)
         {
-            s.ModifierCombos[face] = box.Combo.Length == 0 ? Actions.None : "Key:" + box.Combo;
+            s.ModifierCombos[face] = Actions.Normalize(editor.GetAction());
         }
 
         s.TouchSwipes = new Dictionary<string, string>();

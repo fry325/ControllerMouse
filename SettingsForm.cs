@@ -24,7 +24,7 @@ internal sealed class SettingsForm : Form
     private static readonly string[] UiActionNames =
     {
         "不映射", "鼠标左键", "鼠标右键", "鼠标中键", "鼠标后退", "鼠标前进",
-        "滚轮上滚", "滚轮下滚", "键盘按键 / 快捷键", "语音输入 (Win+H)", "任务切换 (长按)", "修饰键 (按住组合)",
+        "滚轮上滚", "滚轮下滚", "键盘按键/快捷键", "语音输入", "任务切换", "修饰键",
     };
 
     private static readonly Dictionary<string, string> ButtonLabels = new()
@@ -242,7 +242,7 @@ internal sealed class SettingsForm : Form
         MinimizeBox = false;
         Font = new Font("Microsoft YaHei UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1200, 820);
+        ClientSize = new Size(1240, 860);
 
         BuildUi();
         PopulateFromSettings(_settings);
@@ -272,10 +272,10 @@ internal sealed class SettingsForm : Form
             ColumnCount = 6,
             Padding = new Padding(8),
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 175)); // button
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 330)); // action editor
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 330)); // hold action editor
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));  // hold ms
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 185)); // button
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 350)); // action editor
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 350)); // hold action editor
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));  // hold ms
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));  // repeat
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
@@ -297,7 +297,7 @@ internal sealed class SettingsForm : Form
             row.Hold = CreateActionEditor();
             table.Controls.Add(row.Hold.Panel, 2, rowIndex);
 
-            row.HoldMs = new NumericUpDown { Minimum = 50, Maximum = 5000, Increment = 50, Width = 80 };
+            row.HoldMs = new NumericUpDown { Minimum = 50, Maximum = 5000, Increment = 50, Width = 88 };
             table.Controls.Add(row.HoldMs, 3, rowIndex);
 
             row.Repeat = new CheckBox { AutoSize = true, Margin = new Padding(12, 6, 3, 3) };
@@ -379,32 +379,56 @@ internal sealed class SettingsForm : Form
         tabs.TabPages.Add(tunePage);
 
         // ---------- bottom bar ----------
-        var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 46, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Padding = new Padding(10, 8, 10, 8) };
-        _pauseButton = new Button { Text = "暂停映射", Width = 110, Height = 30 };
+        var bottom = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            Padding = new Padding(10, 8, 10, 8),
+        };
+        Button MakeButton(string text) => new Button
+        {
+            Text = text,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(72, 30),
+            Padding = new Padding(6, 2, 6, 2),
+            Margin = new Padding(4, 3, 4, 3),
+        };
+
+        _pauseButton = MakeButton("暂停映射");
         _pauseButton.Click += (_, _) =>
         {
             bool paused = !(_isPaused?.Invoke() ?? false);
             _setPaused?.Invoke(paused);
             UpdatePauseButton();
         };
-        var exitBtn = new Button { Text = "退出程序", Width = 90, Height = 30 };
+        var exitBtn = MakeButton("退出程序");
         exitBtn.Click += (_, _) =>
         {
             Close();
             _exit?.Invoke();
         };
-        var saveBtn = new Button { Text = "保存并应用", Width = 120, Height = 30 };
+        var saveBtn = MakeButton("保存并应用");
         saveBtn.Click += (_, _) => SaveAndClose();
-        var defaultBtn = new Button { Text = "恢复默认", Width = 90, Height = 30 };
+        var defaultBtn = MakeButton("恢复默认");
         defaultBtn.Click += (_, _) =>
         {
             var def = new Settings();
             def.Sanitize();
             PopulateFromSettings(def);
         };
-        var cancelBtn = new Button { Text = "取消", Width = 80, Height = 30 };
+        var cancelBtn = MakeButton("取消");
         cancelBtn.Click += (_, _) => Close();
-        var pathLabel = new Label { Text = "保存后即时生效，配置写入 settings.json", AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(12, 8, 3, 3) };
+        var pathLabel = new Label
+        {
+            Text = "保存后即时生效（写入 settings.json）",
+            AutoSize = true,
+            ForeColor = Color.DimGray,
+            Margin = new Padding(12, 10, 3, 3),
+        };
 
         bottom.Controls.Add(_pauseButton);
         bottom.Controls.Add(exitBtn);
@@ -422,9 +446,9 @@ internal sealed class SettingsForm : Form
     {
         var editor = new ActionEditor();
         var panel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 0, 3) };
-        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
+        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
         combo.Items.AddRange(UiActionNames);
-        var keyBox = new RecorderBox { Width = 155, Margin = new Padding(4, 0, 0, 0), Visible = false };
+        var keyBox = new RecorderBox { Width = 142, Margin = new Padding(4, 0, 0, 0), Visible = false };
         combo.SelectedIndexChanged += (_, _) =>
         {
             keyBox.Visible = combo.SelectedIndex == (int)UiAction.Key;

@@ -88,7 +88,12 @@ internal sealed class SettingsForm : Form
         protected override void OnLeave(EventArgs e)
         {
             base.OnLeave(e);
-            EndRecord(false);
+            // Only revert if the user left while still waiting for a key press;
+            // a captured value must be kept.
+            if (_recording)
+            {
+                EndRecord(false);
+            }
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
@@ -108,10 +113,6 @@ internal sealed class SettingsForm : Form
                 {
                     return; // modifier-only key, wait for the main key
                 }
-                _recording = true;
-                BackColor = Color.FromArgb(255, 250, 200);
-                _recording = false;
-                BackColor = SystemColors.Window;
                 SetCombo(c0);
                 return;
             }

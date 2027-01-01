@@ -370,6 +370,14 @@ internal sealed class SettingsForm : Form
 
     private void BuildUi()
     {
+        _rows.Clear();
+        _comboEditors.Clear();
+        _swipeEditors.Clear();
+        _getters.Clear();
+        _setters.Clear();
+        _numericFields.Clear();
+        _stickCombos.Clear();
+
         var tabs = new TabControl { Dock = DockStyle.Fill };
 
         // ---------- Tab 1: bindings ----------
@@ -589,9 +597,52 @@ internal sealed class SettingsForm : Form
         bottom.Controls.Add(cancelBtn);
         bottom.Controls.Add(pathLabel);
 
+        // Top bar: quick language switch button (English <-> 简体中文)
+        var topBar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = new Padding(6, 4, 8, 2),
+        };
+        var langBtn = MakeButton(English ? "简体中文" : "English");
+        langBtn.Click += (_, _) => SwitchLanguage(English ? "zh" : "en");
+        topBar.Controls.Add(langBtn);
+
         Controls.Add(tabs);
         Controls.Add(bottom);
+        Controls.Add(topBar);
         UpdatePauseButton();
+    }
+
+    /// <summary>Persists current UI values (with the given language) and rebuilds the window in that language.</summary>
+    private void SwitchLanguage(string language)
+    {
+        if (!CollectIntoSettings(language))
+        {
+            return;
+        }
+        _onApplied?.Invoke(_settings);
+        RebuildForLanguage();
+    }
+
+    private void RebuildForLanguage()
+    {
+        Localization.Configure(_settings.Language);
+        Text = T("ControllerMouse 设置", "ControllerMouse Settings");
+        Font = new Font(English ? "Segoe UI" : "Microsoft YaHei UI", 9f);
+        ClientSize = new Size(English ? 1450 : 1240, 860);
+        SuspendLayout();
+        while (Controls.Count > 0)
+        {
+            Controls[0].Dispose();
+        }
+        BuildUi();
+        PopulateFromSettings(_settings);
+        ApplyControllerLabels();
+        ResumeLayout(true);
+        RefreshControllerMode();
     }
 
     private ActionEditor CreateActionEditor()
@@ -691,7 +742,8 @@ internal sealed class SettingsForm : Form
         _debugLog.Checked = s.DebugLog;
     }
 
-    private void SaveAndClose()
+    /// <summary>Reads all editors into the settings object, saves to disk. language overrides the language combo.</summary>
+    private bool CollectIntoSettings(string? language)
     {
         var s = _settings;
         s.Bindings = new Dictionary<string, ButtonBinding>();
@@ -729,7 +781,7 @@ internal sealed class SettingsForm : Form
         if (_stickCombos.TryGetValue("CursorStick", out var c1)) s.Mapping.CursorStick = (string?)c1.SelectedItem == "Right" ? StickMapping.Right : StickMapping.Left;
         if (_stickCombos.TryGetValue("ScrollStick", out var c2)) s.Mapping.ScrollStick = (string?)c2.SelectedItem == "Right" ? StickMapping.Right : StickMapping.Left;
 
-        s.Language = _langCombo.SelectedIndex switch { 1 => "zh", 2 => "auto", _ => "en" };
+        s.Language = language ?? (_langCombo.SelectedIndex switch { 1 => "zh", 2 => "auto", _ => "en" });
         s.EnableDualSense = _enableDualSense.Checked;
         s.DebugLog = _debugLog.Checked;
         s.Sanitize();
@@ -741,10 +793,18 @@ internal sealed class SettingsForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(this, T("保存配置失败：", "Failed to save settings: ") + ex.Message, "ControllerMouse", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+        return true;
+    }
+
+    private void SaveAndClose()
+    {
+        if (!CollectIntoSettings(null))
+        {
             return;
         }
-
-        _onApplied?.Invoke(s);
+        _onApplied?.Invoke(_settings);
         Close();
     }
 

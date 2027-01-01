@@ -69,7 +69,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 - Voice input: DualSense touchpad press toggles Windows voice typing (Win+H) using the controller microphone
 - Releases held mouse buttons / Alt key when the controller disconnects or the app is paused
 - Config file `settings.json` next to the exe, created on first run; settings window saves **apply immediately**
-- English UI by default; switch to 简体中文 in Settings → Tuning & misc → Interface language (`"Language": "en" | "zh" | "auto"`)
+- English UI by default: click the **简体中文** button at the top-right of the settings window to switch to Chinese (it is saved, so the next launch stays in Chinese); or use Settings → Tuning & misc → Interface language (`"Language": "en" | "zh" | "auto"`)
 
 ## Requirements
 

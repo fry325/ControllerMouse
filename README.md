@@ -44,6 +44,7 @@ Nothing to install, no .NET or command line needed: it is a self-contained singl
 | Open Start menu | Hold L2 / LT (modifier) + ✕ / A | Win key |
 | Type `@` | Hold L2 / LT (modifier) + ○ / B | Shift+2 |
 | Close tab | Hold L2 / LT (modifier) + △ / Y | Ctrl+F4 |
+| Screenshot (region) | Hold L2 / LT (modifier) + □ / X | Win+Shift+S (region snip) |
 | Maximize / restore window | Touchpad swipe up (DualSense, no modifier) | Maximize / restore foreground window (toggle) |
 | Minimize window | Touchpad swipe down (DualSense, no modifier) | Minimize foreground window |
 | Snap window left / right | Touchpad swipe left / right (DualSense, no modifier) | Win+← / Win+→ |
@@ -64,6 +65,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 - Generic remapping: any gamepad button → mouse button (left/right/middle/back/forward), wheel, any keyboard key or shortcut (Ctrl+C, Ctrl+Tab, Alt+F4, Win…)
 - L2 modifier layer: hold L2 + face button = four shortcut slots
 - DualSense touchpad gestures: swipe up (no modifier) = maximize/restore, swipe down = minimize, swipe left/right = snap left/right; hold L2 + swipe down = close window (all configurable)
+- **L3 + R3 pressed together** = screenshot the monitor under the cursor, copied to the clipboard (configurable via `ChordAction`)
 - Stick processing: radial deadzone + adjustable response curve + fractional movement accumulation
 - Trigger buttons with hysteresis (separate press/release thresholds) — no jitter clicks
 - Wheel sent as fractional deltas so modern apps scroll smoothly
@@ -93,11 +95,11 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 
 - Two tabs: **Key bindings**, **Tuning & misc**
 - "Key bindings": one row per gamepad button (A/B/X/Y, LB/RB, LT/RT, L3/R3, View/Menu, D-Pad, Touchpad, Mute)
-  - **Action (press/tap)**: choose type — None / Mouse left / right / middle / back / forward / Wheel up / Wheel down / Key or shortcut / Voice input / Task switcher / Modifier / Maximize-restore window / Minimize window / Win key
+  - **Action (press/tap)**: choose type — None / Mouse left / right / middle / back / forward / Wheel up / Wheel down / Key or shortcut / Voice input / Task switcher / Modifier / Maximize-restore window / Minimize window / Win key / Screenshot (region) / Screenshot (all monitors) / Screenshot (monitor under cursor)
   - After choosing "Key / shortcut", **click the recorder box and press the key(s) on the keyboard**: `F4` → `F4`, `Ctrl+Shift+T` → `Ctrl+Shift+T`; click and press again to change, Delete clears; **right-click the recorder box → "Enter shortcut manually…"** to type combos the keyboard recorder cannot capture (e.g. `Win+Left`, `Win+Ctrl+Left`)
   - **Hold action (optional)** + **Hold ms**: holding longer than this fires the hold action; releasing earlier fires the normal action (how L1 tap = Alt+Tab / hold = switcher is configured)
   - **Repeat while held**: holding repeats the normal action (Options backspace repeat)
-  - **L2 modifier combos** and **L2 gestures** sections use the same action editor
+  - **L2 modifier combos**, **Touchpad gestures** (no modifier), **L2 gestures** and the **L3 + R3 chord** row use the same action editor
 - "Tuning & misc": cursor/scroll stick, deadzone, curve, speed, sensitivities, trigger thresholds, task switcher threshold, repeat delay/interval, DualSense boost, poll interval, interface language, etc.
 - **Save & apply** takes effect immediately; **Restore defaults** resets the window; bottom bar also has **Pause mapping / Exit app**
 

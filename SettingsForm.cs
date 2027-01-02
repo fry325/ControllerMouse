@@ -143,7 +143,8 @@ internal sealed class SettingsForm : Form
                 ShowInTaskbar = false,
                 Font = Font,
                 AutoScaleMode = AutoScaleMode.Dpi,
-                ClientSize = new Size(480, 170),
+                ClientSize = new Size(480, 205),
+                MinimumSize = new Size(480, 205),
             };
 
             var layout = new TableLayoutPanel
@@ -184,6 +185,7 @@ internal sealed class SettingsForm : Form
             var cancelBtn = new Button { Text = T("取消", "Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(84, 30), Margin = new Padding(3, 3, 3, 3) };
             btnPanel.Controls.Add(cancelBtn);
             btnPanel.Controls.Add(okBtn);
+            btnPanel.Margin = new Padding(0, 8, 0, 0);
 
             layout.Controls.Add(hint, 0, 0);
             layout.Controls.Add(box, 0, 1);

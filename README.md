@@ -37,7 +37,7 @@ Nothing to install, no .NET or command line needed: it is a self-contained singl
 | Exit / cancel | View ⧉ / Create | Esc |
 | Next tab | R1 / RB | Ctrl+Tab |
 | Copy | Left stick click L3 | Ctrl+C |
-| Screenshot (one monitor) | Press L3 + R3 together | Captures the **monitor under the cursor** and saves it to Pictures\Screenshots |
+| Screenshot (one monitor) | Press L3 + R3 together | Captures the **monitor under the cursor** and copies it to the clipboard (paste with Ctrl+V, no file saved) |
 | Paste | Right stick click R3 | Ctrl+V |
 | Quick switch to previous window | Tap L1 / LB | Alt+Tab |
 | Pick among windows | Hold L1 / LB (0.5 s) | Alt+Tab panel: while held, swing the right stick (or Y/A/X/B as arrow keys); one step per push, re-center to push again; release L1 to confirm. Mouse/scroll/click/key mappings are paused while the panel is open |
@@ -197,7 +197,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 | `"Window:Minimize"` | Minimize the foreground window |
 | `"Special:Screenshot"` | Take a screenshot (sends Win+Shift+S: region snip) |
 | `"Special:ScreenshotFull"` | All-monitor screenshot (sends Win+PrtSc, saved to Pictures\Screenshots) |
-| `"Special:ScreenshotMonitor"` | Single-monitor screenshot: captures only the monitor under the mouse cursor, saved to Pictures\Screenshots |
+| `"Special:ScreenshotMonitor"` | Single-monitor screenshot: captures only the monitor under the mouse cursor and copies it to the clipboard (no file saved) |
 
 Supported key names: `A`–`Z`, `0`–`9`, `F1`–`F12`, `Win` (as the main key), `Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`; modifiers `Ctrl` `Alt` `Shift` `Win`.
 

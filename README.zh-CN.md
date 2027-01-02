@@ -37,7 +37,7 @@
 | 退出 / 取消 | 视图键 ⧉ / Create | Esc |
 | 切换到下一个标签页 | R1 / RB | Ctrl+Tab |
 | 复制 | 按下左摇杆 L3 | Ctrl+C |
-| 截屏（单屏） | 同时按下 L3 + R3 | 截取**光标所在的那块屏幕**，自动保存到「图片\屏幕截图」 |
+| 截屏（单屏） | 同时按下 L3 + R3 | 截取**光标所在的那块屏幕**并复制到剪贴板（Ctrl+V 可直接粘贴，不保存文件） |
 | 粘贴 | 按下右摇杆 R3 | Ctrl+V |
 | 快速切换上一个窗口 | 点按 L1 / LB | Alt+Tab |
 | 在多个窗口间选择切换 | 长按 L1 / LB (0.5 秒) | Alt+Tab 面板：按住期间右摇杆上下左右摆动（或 Y/A/X/B = 方向键），每推一次走一格、回中才能再推；松开 L1 = 确认切换。面板打开期间鼠标/滚轮/点击/键盘映射全部暂停 |
@@ -197,7 +197,7 @@
 | `"Window:Minimize"` | 当前前台窗口最小化 |
 | `"Special:Screenshot"` | 截屏（发送 Win+Shift+S：区域截图） |
 | `"Special:ScreenshotFull"` | 所有屏幕截屏（发送 Win+PrtSc，自动保存到「图片\屏幕截图」） |
-| `"Special:ScreenshotMonitor"` | 单屏截屏：只截鼠标光标所在的那块屏幕，保存到「图片\屏幕截图」 |
+| `"Special:ScreenshotMonitor"` | 单屏截屏：只截鼠标光标所在的那块屏幕，并复制到剪贴板（不保存文件） |
 
 支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Win`（单独作主键）、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
 

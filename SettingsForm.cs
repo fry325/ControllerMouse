@@ -47,7 +47,7 @@ internal sealed class SettingsForm : Form
         T("Win 键", "Win key"),
         T("截屏（区域, Win+Shift+S）", "Screenshot (region, Win+Shift+S)"),
         T("截屏（所有屏幕, Win+PrtSc）", "Screenshot (all monitors, Win+PrtSc)"),
-        T("截屏（单屏·光标所在屏幕）", "Screenshot (monitor under cursor)"),
+        T("截屏（单屏·光标所在屏幕 → 剪贴板）", "Screenshot (monitor under cursor → clipboard)"),
     };
 
     private enum ControllerMode

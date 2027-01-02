@@ -209,11 +209,11 @@ public sealed class Settings
         ["A"] = new ButtonBinding { Action = Actions.MouseLeft },
         ["B"] = new ButtonBinding { Action = Actions.MouseBack },
         ["X"] = new ButtonBinding { Action = Actions.MouseForward },
-        ["Y"] = new ButtonBinding { Action = "Key:Enter" },
+        ["Y"] = new ButtonBinding { Action = Actions.MouseRight },
         ["LeftShoulder"] = new ButtonBinding { Action = "Key:Alt+Tab", HoldAction = Actions.TaskSwitcher, HoldMs = 500 },
         ["RightShoulder"] = new ButtonBinding { Action = "Key:Ctrl+Tab" },
         ["LeftTrigger"] = new ButtonBinding { Action = Actions.Modifier },
-        ["RightTrigger"] = new ButtonBinding { Action = Actions.MouseRight },
+        ["RightTrigger"] = new ButtonBinding { Action = "Key:Enter" },
         ["LeftThumb"] = new ButtonBinding { Action = "Key:Ctrl+C" },
         ["RightThumb"] = new ButtonBinding { Action = "Key:Ctrl+V" },
         ["Back"] = new ButtonBinding { Action = "Key:Esc" },
@@ -230,13 +230,13 @@ public sealed class Settings
     {
         ["A"] = "Key:Win",     // L2 + ✕/Cross(A) -> Windows key
         ["B"] = "Key:Shift+2", // L2 + ○/B
-        ["X"] = Actions.None,
+        ["X"] = Actions.Screenshot, // L2 + □/X -> screenshot
         ["Y"] = "Key:Ctrl+F4", // L2 + △/Y -> close tab
     };
 
     public static Dictionary<string, string> DefaultTouchSwipes() => new()
     {
-        ["SwipeUp"] = Actions.None,
+        ["SwipeUp"] = Actions.WindowMaximizeToggle,  // swipe up -> maximize / restore window
         ["SwipeDown"] = Actions.WindowMinimize,      // swipe down -> minimize window
         ["SwipeLeft"] = Actions.None,
         ["SwipeRight"] = Actions.None,
@@ -244,7 +244,7 @@ public sealed class Settings
 
     public static Dictionary<string, string> DefaultModifierSwipes() => new()
     {
-        ["SwipeUp"] = Actions.WindowMaximizeToggle,  // L2 + swipe up -> maximize / restore
+        ["SwipeUp"] = Actions.None,
         ["SwipeDown"] = "Key:Alt+F4",                // L2 + swipe down -> close window
         ["SwipeLeft"] = Actions.None,
         ["SwipeRight"] = Actions.None,

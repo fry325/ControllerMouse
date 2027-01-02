@@ -28,11 +28,11 @@ Nothing to install, no .NET or command line needed: it is a self-contained singl
 | --- | --- | --- |
 | Move mouse cursor | Left stick | Mouse move (slow near center, faster at full tilt; deadzone + response curve) |
 | Left mouse button | A / ✕ | Mouse left button (hold = click-and-drag) |
-| Right mouse button | RT / R2 | Mouse right button |
+| Right mouse button | Y / △ | Mouse right button |
 | Scroll page | Right stick up/down | Mouse wheel (smooth partial deltas, not one notch at a time) |
 | Back (browser / Explorer) | B / ○ | Mouse back button (XButton1) |
 | Forward (browser / Explorer) | X / □ | Mouse forward button (XButton2) |
-| Send / confirm | Y / △ | Enter |
+| Send / confirm | RT / R2 | Enter |
 | Delete text (backspace) | Menu ☰ / Options ≡ | Backspace (tap deletes one char; hold repeats quickly) |
 | Exit / cancel | View ⧉ / Create | Esc |
 | Next tab | R1 / RB | Ctrl+Tab |
@@ -43,13 +43,13 @@ Nothing to install, no .NET or command line needed: it is a self-contained singl
 | Open Start menu | Hold L2 / LT (modifier) + ✕ / A | Win key |
 | Type `@` | Hold L2 / LT (modifier) + ○ / B | Shift+2 |
 | Close tab | Hold L2 / LT (modifier) + △ / Y | Ctrl+F4 |
+| Maximize / restore window | Touchpad swipe up (DualSense, no modifier) | Maximize / restore foreground window (toggle) |
 | Minimize window | Touchpad swipe down (DualSense, no modifier) | Minimize foreground window |
-| Maximize / restore window | Hold L2 / LT + touchpad swipe up (DualSense) | Maximize / restore foreground window (toggle) |
 | Close window | Hold L2 / LT + touchpad swipe down (DualSense) | Alt+F4 |
 | Voice input (speech to text) | Touchpad press (DualSense) | Win+H (toggle Windows voice typing) |
 | Arrow keys | D-Pad up / down / left / right | ↑ / ↓ / ← / → (repeat while held, like holding arrow keys) |
 
-While L2 is held, the normal single-press actions of A/B/X/Y (left click / back / forward / Enter) are suppressed and only the "L2 + face button" combos fire; pressing L2 alone does nothing. L2 + □, L2 + touchpad swipe left/right, and the remaining unmodified swipe directions are free slots, configurable in the settings window.
+While L2 is held, the normal single-press actions of A/B/X/Y (left click / back / forward / Enter) are suppressed and only the "L2 + face button" combos fire; pressing L2 alone does nothing. L2 + touchpad swipe left/right and unmodified left/right swipes are free slots (L2 + □ = screenshot), configurable in the settings window.
 
 **Both controllers can be used at the same time**: the app reads XInput (Xbox) and USB HID (DualSense) simultaneously and merges their inputs (buttons OR'd, stronger stick deflection wins, larger trigger wins) — no switching needed.
 
@@ -61,7 +61,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 - **Graphical settings window**: the controller buttons are fixed rows; per row choose an action type + target (keyboard keys / shortcuts are captured by pressing them), hold action, hold duration, repeat-while-held; changes apply immediately on save
 - Generic remapping: any gamepad button → mouse button (left/right/middle/back/forward), wheel, any keyboard key or shortcut (Ctrl+C, Ctrl+Tab, Alt+F4, Win…)
 - L2 modifier layer: hold L2 + face button = four shortcut slots
-- DualSense touchpad gestures: swipe down (no modifier) = minimize; hold L2 + swipe up = maximize/restore, swipe down = close window (all configurable)
+- DualSense touchpad gestures: swipe up (no modifier) = maximize/restore, swipe down = minimize; hold L2 + swipe down = close window (all configurable)
 - Stick processing: radial deadzone + adjustable response curve + fractional movement accumulation
 - Trigger buttons with hysteresis (separate press/release thresholds) — no jitter clicks
 - Wheel sent as fractional deltas so modern apps scroll smoothly
@@ -126,11 +126,11 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
     "A":           { "Action": "Mouse:Left",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "B":           { "Action": "Mouse:Back",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "X":           { "Action": "Mouse:Forward","HoldAction": "None",            "HoldMs": 500, "Repeat": false },
-    "Y":           { "Action": "Key:Enter",    "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
+    "Y":           { "Action": "Mouse:Right",  "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "LeftShoulder":{ "Action": "Key:Alt+Tab",  "HoldAction": "Special:TaskSwitcher", "HoldMs": 500, "Repeat": false },
     "RightShoulder":{ "Action": "Key:Ctrl+Tab","HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "LeftTrigger": { "Action": "Special:Modifier", "HoldAction": "None",        "HoldMs": 500, "Repeat": false },
-    "RightTrigger":{ "Action": "Mouse:Right",  "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
+    "RightTrigger":{ "Action": "Key:Enter",    "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "LeftThumb":   { "Action": "Key:Ctrl+C",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "RightThumb":  { "Action": "Key:Ctrl+V",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "Back":        { "Action": "Key:Esc",      "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
@@ -145,17 +145,17 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
   "ModifierCombos": {
     "A": "Key:Win",
     "B": "Key:Shift+2",
-    "X": "None",
+    "X": "Special:Screenshot",
     "Y": "Key:Ctrl+F4"
   },
   "TouchSwipes": {
-    "SwipeUp": "None",
+    "SwipeUp": "Window:MaximizeToggle",
     "SwipeDown": "Window:Minimize",
     "SwipeLeft": "None",
     "SwipeRight": "None"
   },
   "ModifierSwipes": {
-    "SwipeUp": "Window:MaximizeToggle",
+    "SwipeUp": "None",
     "SwipeDown": "Key:Alt+F4",
     "SwipeLeft": "None",
     "SwipeRight": "None"

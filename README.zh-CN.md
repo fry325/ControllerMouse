@@ -28,11 +28,11 @@
 | --- | --- | --- |
 | 移动鼠标光标 | 左摇杆 | 鼠标移动（轻推慢移、推到底快移，带死区和响应曲线） |
 | 鼠标左键 | A / ✕ | 鼠标左键（按住不放 = 按住拖动） |
-| 鼠标右键 | 右扳机 RT / R2 | 鼠标右键 |
+| 鼠标右键 | Y / △ | 鼠标右键 |
 | 上下滚动页面 | 右摇杆上下 | 鼠标滚轮（平滑增量，不是一格一格跳） |
 | 后退（浏览器/文件夹） | B / ○ | 鼠标后退键（XButton1） |
 | 前进（浏览器/文件夹） | X / □ | 鼠标前进键（XButton2） |
-| 发送 / 确认 | Y / △ | Enter |
+| 发送 / 确认 | 右扳机 RT / R2 | Enter |
 | 删除文字（退格） | Menu ☰ / Options ≡ | Backspace（短按删一字，按住连续快速删除） |
 | 退出 / 取消 | 视图键 ⧉ / Create | Esc |
 | 切换到下一个标签页 | R1 / RB | Ctrl+Tab |
@@ -43,13 +43,13 @@
 | 打开开始菜单 | 按住 L2 / LT（修饰键）+ ✕ / A | Win 键 |
 | 输入 `@` | 按住 L2 / LT（修饰键）+ ○ / B | Shift+2 |
 | 关闭标签页 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4 |
+| 窗口最大化 / 还原 | 触摸板上滑（DualSense，不按修饰键） | 当前窗口最大化 / 还原（切换） |
 | 窗口最小化 | 触摸板下滑（DualSense，不按修饰键） | 当前窗口最小化 |
-| 窗口最大化 / 还原 | 按住 L2 / LT + 触摸板上滑（DualSense） | 当前窗口最大化 / 还原（切换） |
 | 关闭窗口 | 按住 L2 / LT + 触摸板下滑（DualSense） | Alt+F4 |
 | 语音输入（说话转文字） | 触摸板按压（DualSense） | Win+H（开关 Windows 语音键入） |
 | 方向键 | 十字键 上 / 下 / 左 / 右 | ↑ / ↓ / ← / →（按住连发，像键盘按住方向键） |
 
-按住 L2 期间，面键 A/B/X/Y 的单键功能（左键/后退/前进/Enter）会被屏蔽，只响应"L2+面键"的组合；L2 单独按没有任何动作。L2 + □、L2 + 触摸板左/右滑、无修饰键的触摸板其余三向为空闲位，可在设置窗口自由配置。
+按住 L2 期间，面键 A/B/X/Y 的单键功能（左键/后退/前进/Enter）会被屏蔽，只响应"L2+面键"的组合；L2 单独按没有任何动作。L2 + 触摸板左/右滑、无修饰键的触摸板左/右滑为空闲位（L2 + □ = 截屏），可在设置窗口自由配置。
 
 **两只手柄可以同时用**：程序同时读取 XInput（Xbox 手柄）和 USB HID（DualSense），两个都在线时输入会合并（按钮取或、摇杆取偏转大的、扳机取大的），无需切换。
 
@@ -125,11 +125,11 @@
     "A":           { "Action": "Mouse:Left",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "B":           { "Action": "Mouse:Back",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "X":           { "Action": "Mouse:Forward","HoldAction": "None",            "HoldMs": 500, "Repeat": false },
-    "Y":           { "Action": "Key:Enter",    "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
+    "Y":           { "Action": "Mouse:Right",  "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "LeftShoulder":{ "Action": "Key:Alt+Tab",  "HoldAction": "Special:TaskSwitcher", "HoldMs": 500, "Repeat": false },
     "RightShoulder":{ "Action": "Key:Ctrl+Tab","HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "LeftTrigger": { "Action": "Special:Modifier", "HoldAction": "None",        "HoldMs": 500, "Repeat": false },
-    "RightTrigger":{ "Action": "Mouse:Right",  "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
+    "RightTrigger":{ "Action": "Key:Enter",    "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "LeftThumb":   { "Action": "Key:Ctrl+C",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "RightThumb":  { "Action": "Key:Ctrl+V",   "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
     "Back":        { "Action": "Key:Esc",      "HoldAction": "None",            "HoldMs": 500, "Repeat": false },
@@ -144,17 +144,17 @@
   "ModifierCombos": {
     "A": "Key:Win",
     "B": "Key:Shift+2",
-    "X": "None",
+    "X": "Special:Screenshot",
     "Y": "Key:Ctrl+F4"
   },
   "TouchSwipes": {
-    "SwipeUp": "None",
+    "SwipeUp": "Window:MaximizeToggle",
     "SwipeDown": "Window:Minimize",
     "SwipeLeft": "None",
     "SwipeRight": "None"
   },
   "ModifierSwipes": {
-    "SwipeUp": "Window:MaximizeToggle",
+    "SwipeUp": "None",
     "SwipeDown": "Key:Alt+F4",
     "SwipeLeft": "None",
     "SwipeRight": "None"

@@ -37,7 +37,7 @@
 | 退出 / 取消 | 视图键 ⧉ / Create | Esc |
 | 切换到下一个标签页 | R1 / RB | Ctrl+Tab |
 | 复制 | 按下左摇杆 L3 | Ctrl+C |
-| 截屏（全屏） | 同时按下 L3 + R3 | Win+PrtSc（全屏截图，自动保存到「图片\屏幕截图」） |
+| 截屏（单屏） | 同时按下 L3 + R3 | 截取**光标所在的那块屏幕**，自动保存到「图片\屏幕截图」 |
 | 粘贴 | 按下右摇杆 R3 | Ctrl+V |
 | 快速切换上一个窗口 | 点按 L1 / LB | Alt+Tab |
 | 在多个窗口间选择切换 | 长按 L1 / LB (0.5 秒) | Alt+Tab 面板：按住期间右摇杆上下左右摆动（或 Y/A/X/B = 方向键），每推一次走一格、回中才能再推；松开 L1 = 确认切换。面板打开期间鼠标/滚轮/点击/键盘映射全部暂停 |
@@ -161,7 +161,7 @@
     "SwipeLeft": "None",
     "SwipeRight": "None"
   },
-  "ChordAction": "Special:ScreenshotFull",
+  "ChordAction": "Special:ScreenshotMonitor",
   "Deadzone": 0.15,
   "CurveExponent": 1.8,
   "MaxCursorSpeedPxPerSec": 1200,
@@ -196,7 +196,8 @@
 | `"Window:MaximizeToggle"` | 当前前台窗口最大化 / 还原（切换） |
 | `"Window:Minimize"` | 当前前台窗口最小化 |
 | `"Special:Screenshot"` | 截屏（发送 Win+Shift+S：区域截图） |
-| `"Special:ScreenshotFull"` | 全屏截屏（发送 Win+PrtSc，自动保存到「图片\屏幕截图」） |
+| `"Special:ScreenshotFull"` | 所有屏幕截屏（发送 Win+PrtSc，自动保存到「图片\屏幕截图」） |
+| `"Special:ScreenshotMonitor"` | 单屏截屏：只截鼠标光标所在的那块屏幕，保存到「图片\屏幕截图」 |
 
 支持的键名：`A`–`Z`、`0`–`9`、`F1`–`F12`、`Win`（单独作主键）、`Enter` `Esc` `Backspace` `Tab` `Space` `Up` `Down` `Left` `Right` `Home` `End` `PageUp` `PageDown` `Insert` `Delete` `CapsLock` `PrintScreen` `Pause` `NumLock` `ScrollLock` `Apps` `VolumeUp` `VolumeDown` `VolumeMute` `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Minus` `Equal` `Comma` `Period` `Slash` `Semicolon` `Quote` `LBracket` `RBracket` `Backslash` `Backtick`；修饰键 `Ctrl` `Alt` `Shift` `Win`。
 
@@ -222,7 +223,7 @@
 | `DualSenseStickBoost` | `1.0` | DualSense 摇杆增益（0.5–3.0）：`1.0` 不加速、与 Xbox 同量程；`1.2` 等让光标/滚轮更早到全速 |
 | `DebugLog` | `false` | 为 `true` 时在 exe 旁写 debug.log 诊断日志 |
 | `Language` | `"en"` | 界面语言：`"en"` 英文（默认）、`"zh"` 简体中文、`"auto"` 跟随系统 |
-| `ChordAction` | `"Special:ScreenshotFull"` | L3 + R3 同时按下时执行的动作（`"None"` 关闭该组合键） |
+| `ChordAction` | `"Special:ScreenshotMonitor"` | L3 + R3 同时按下时执行的动作（默认单屏截屏；`"None"` 关闭该组合键） |
 
 ## 从源码构建
 

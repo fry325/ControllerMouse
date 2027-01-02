@@ -485,6 +485,9 @@ internal sealed class MappingEngine
             case Actions.ScreenshotFull:
                 MouseInput.TapCombo("Win+PrintScreen");
                 return;
+            case Actions.ScreenshotMonitor:
+                ScreenshotService.CaptureMonitorUnderCursor();
+                return;
         }
 
         if (action.StartsWith("Key:", StringComparison.Ordinal))

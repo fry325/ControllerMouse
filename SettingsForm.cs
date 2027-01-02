@@ -25,6 +25,7 @@ internal sealed class SettingsForm : Form
         WinKey,
         Screenshot,
         ScreenshotFull,
+        ScreenshotMonitor,
     }
 
     private static string[] ActionNames() => new[]
@@ -44,8 +45,9 @@ internal sealed class SettingsForm : Form
         T("窗口最大化/还原", "Maximize / restore window"),
         T("窗口最小化", "Minimize window"),
         T("Win 键", "Win key"),
-        T("截屏 (Win+Shift+S)", "Screenshot (region, Win+Shift+S)"),
-        T("截屏（全屏, Win+PrtSc）", "Screenshot (full screen, Win+PrtSc)"),
+        T("截屏（区域, Win+Shift+S）", "Screenshot (region, Win+Shift+S)"),
+        T("截屏（所有屏幕, Win+PrtSc）", "Screenshot (all monitors, Win+PrtSc)"),
+        T("截屏（单屏·光标所在屏幕）", "Screenshot (monitor under cursor)"),
     };
 
     private enum ControllerMode
@@ -207,6 +209,7 @@ internal sealed class SettingsForm : Form
                 UiAction.WinKey => "Key:Win",
                 UiAction.Screenshot => Actions.Screenshot,
                 UiAction.ScreenshotFull => Actions.ScreenshotFull,
+                UiAction.ScreenshotMonitor => Actions.ScreenshotMonitor,
                 _ => Actions.None,
             };
         }
@@ -247,6 +250,7 @@ internal sealed class SettingsForm : Form
                     "Key:Win" => UiAction.WinKey,
                     Actions.Screenshot => UiAction.Screenshot,
                     Actions.ScreenshotFull => UiAction.ScreenshotFull,
+                    Actions.ScreenshotMonitor => UiAction.ScreenshotMonitor,
                     _ => UiAction.None,
                 };
             }
@@ -767,7 +771,7 @@ internal sealed class SettingsForm : Form
             editor.SetAction(s.ModifierSwipes.TryGetValue(key, out var act) ? act : Actions.None);
         }
 
-        _chordEditor.SetAction(string.IsNullOrEmpty(s.ChordAction) ? Actions.ScreenshotFull : s.ChordAction);
+        _chordEditor.SetAction(string.IsNullOrEmpty(s.ChordAction) ? Actions.ScreenshotMonitor : s.ChordAction);
 
         foreach (var (key, box, label) in _numericFields)
         {

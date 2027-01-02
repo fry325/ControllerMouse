@@ -46,11 +46,12 @@
 | 关闭标签页 | 按住 L2 / LT（修饰键）+ △ / Y | Ctrl+F4 |
 | 窗口最大化 / 还原 | 触摸板上滑（DualSense，不按修饰键） | 当前窗口最大化 / 还原（切换） |
 | 窗口最小化 | 触摸板下滑（DualSense，不按修饰键） | 当前窗口最小化 |
+| 窗口贴左 / 右半屏 | 触摸板左滑 / 右滑（DualSense，不按修饰键） | Win+← / Win+→ |
 | 关闭窗口 | 按住 L2 / LT + 触摸板下滑（DualSense） | Alt+F4 |
 | 语音输入（说话转文字） | 触摸板按压（DualSense） | Win+H（开关 Windows 语音键入） |
 | 方向键 | 十字键 上 / 下 / 左 / 右 | ↑ / ↓ / ← / →（按住连发，像键盘按住方向键） |
 
-按住 L2 期间，面键 A/B/X/Y 的单键功能（左键/后退/前进/Enter）会被屏蔽，只响应"L2+面键"的组合；L2 单独按没有任何动作。L2 + 触摸板左/右滑、无修饰键的触摸板左/右滑为空闲位（L2 + □ = 截屏），可在设置窗口自由配置。
+按住 L2 期间，面键 A/B/X/Y 的单键功能（左键/后退/前进/Enter）会被屏蔽，只响应"L2+面键"的组合；L2 单独按没有任何动作。L2 + 触摸板左/右滑为空闲位（L2 + □ = 截屏），可在设置窗口自由配置。
 
 **两只手柄可以同时用**：程序同时读取 XInput（Xbox 手柄）和 USB HID（DualSense），两个都在线时输入会合并（按钮取或、摇杆取偏转大的、扳机取大的），无需切换。
 
@@ -152,8 +153,8 @@
   "TouchSwipes": {
     "SwipeUp": "Window:MaximizeToggle",
     "SwipeDown": "Window:Minimize",
-    "SwipeLeft": "None",
-    "SwipeRight": "None"
+    "SwipeLeft": "Key:Win+Left",
+    "SwipeRight": "Key:Win+Right"
   },
   "ModifierSwipes": {
     "SwipeUp": "None",

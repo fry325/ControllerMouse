@@ -243,8 +243,8 @@ public sealed class Settings
     {
         ["SwipeUp"] = Actions.WindowMaximizeToggle,  // swipe up -> maximize / restore window
         ["SwipeDown"] = Actions.WindowMinimize,      // swipe down -> minimize window
-        ["SwipeLeft"] = Actions.None,
-        ["SwipeRight"] = Actions.None,
+        ["SwipeLeft"] = "Key:Win+Left",              // swipe left -> snap window left
+        ["SwipeRight"] = "Key:Win+Right",            // swipe right -> snap window right
     };
 
     public static Dictionary<string, string> DefaultModifierSwipes() => new()

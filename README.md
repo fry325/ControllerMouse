@@ -93,7 +93,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 - Two tabs: **Key bindings**, **Tuning & misc**
 - "Key bindings": one row per gamepad button (A/B/X/Y, LB/RB, LT/RT, L3/R3, View/Menu, D-Pad, Touchpad, Mute)
   - **Action (press/tap)**: choose type — None / Mouse left / right / middle / back / forward / Wheel up / Wheel down / Key or shortcut / Voice input / Task switcher / Modifier / Maximize-restore window / Minimize window / Win key
-  - After choosing "Key / shortcut", **click the recorder box and press the key(s) on the keyboard**: `F4` → `F4`, `Ctrl+Shift+T` → `Ctrl+Shift+T`; click and press again to change, Delete clears
+  - After choosing "Key / shortcut", **click the recorder box and press the key(s) on the keyboard**: `F4` → `F4`, `Ctrl+Shift+T` → `Ctrl+Shift+T`; click and press again to change, Delete clears; **right-click the recorder box → "Enter shortcut manually…"** to type combos the keyboard recorder cannot capture (e.g. `Win+Left`, `Win+Ctrl+Left`)
   - **Hold action (optional)** + **Hold ms**: holding longer than this fires the hold action; releasing earlier fires the normal action (how L1 tap = Alt+Tab / hold = switcher is configured)
   - **Repeat while held**: holding repeats the normal action (Options backspace repeat)
   - **L2 modifier combos** and **L2 gestures** sections use the same action editor

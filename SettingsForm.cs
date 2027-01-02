@@ -108,12 +108,79 @@ internal sealed class SettingsForm : Form
             TextAlign = HorizontalAlignment.Center;
             BackColor = SystemColors.Window;
             SetCombo("");
+
+            var menu = new ContextMenuStrip();
+            var manual = new ToolStripMenuItem(T("手动输入快捷键…", "Enter shortcut manually…"));
+            manual.Click += (_, _) => PromptManualInput();
+            menu.Items.Add(manual);
+            ContextMenuStrip = menu;
         }
 
         public void SetCombo(string combo)
         {
             Combo = combo ?? "";
             Text = Combo.Length == 0 ? T("（无）", "(none)") : Combo;
+        }
+
+        /// <summary>
+        /// Lets the user type a shortcut by hand (e.g. Win+Left) for combos the keyboard
+        /// recorder cannot capture because Windows intercepts them (Win key, PrintScreen…).
+        /// </summary>
+        private void PromptManualInput()
+        {
+            // Leave recording mode so the menu/dialog don't fight the key capture.
+            _recording = false;
+            BackColor = SystemColors.Window;
+            Text = Combo.Length == 0 ? T("（无）", "(none)") : Combo;
+
+            using var dlg = new Form
+            {
+                Text = T("手动输入快捷键", "Enter shortcut manually"),
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                Font = Font,
+                ClientSize = new Size(400, 130),
+            };
+            var hint = new Label
+            {
+                Text = T("例如：Win+Left、Win+Ctrl+Left、Ctrl+Shift+T、F5", "e.g. Win+Left, Win+Ctrl+Left, Ctrl+Shift+T, F5"),
+                AutoSize = true,
+                Location = new Point(12, 12),
+            };
+            var box = new TextBox
+            {
+                Text = Combo,
+                Location = new Point(12, 42),
+                Width = 376,
+            };
+            var okBtn = new Button { Text = T("确定", "OK"), DialogResult = DialogResult.OK, Location = new Point(220, 86), Width = 80 };
+            var cancelBtn = new Button { Text = T("取消", "Cancel"), DialogResult = DialogResult.Cancel, Location = new Point(308, 86), Width = 80 };
+            dlg.Controls.AddRange(new Control[] { hint, box, okBtn, cancelBtn });
+            dlg.AcceptButton = okBtn;
+            dlg.CancelButton = cancelBtn;
+
+            if (dlg.ShowDialog(FindForm()) != DialogResult.OK)
+            {
+                return;
+            }
+
+            string input = box.Text.Trim();
+            if (input.Length == 0)
+            {
+                SetCombo("");
+                return;
+            }
+            if (KeyCombo.TryParse(input, out _, out string canonical))
+            {
+                SetCombo(canonical);
+            }
+            else
+            {
+                MessageBox.Show(FindForm(), T("无法识别的快捷键：", "Unrecognized shortcut: ") + input, "ControllerMouse", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         protected override bool IsInputKey(Keys keyData) => true;

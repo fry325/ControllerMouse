@@ -24,6 +24,7 @@ internal sealed class SettingsForm : Form
         WindowMin,
         WinKey,
         Screenshot,
+        ScreenshotFull,
     }
 
     private static string[] ActionNames() => new[]
@@ -43,7 +44,8 @@ internal sealed class SettingsForm : Form
         T("窗口最大化/还原", "Maximize / restore window"),
         T("窗口最小化", "Minimize window"),
         T("Win 键", "Win key"),
-        T("截屏 (Win+Shift+S)", "Screenshot (Win+Shift+S)"),
+        T("截屏 (Win+Shift+S)", "Screenshot (region, Win+Shift+S)"),
+        T("截屏（全屏, Win+PrtSc）", "Screenshot (full screen, Win+PrtSc)"),
     };
 
     private enum ControllerMode
@@ -204,6 +206,7 @@ internal sealed class SettingsForm : Form
                 UiAction.WindowMin => Actions.WindowMinimize,
                 UiAction.WinKey => "Key:Win",
                 UiAction.Screenshot => Actions.Screenshot,
+                UiAction.ScreenshotFull => Actions.ScreenshotFull,
                 _ => Actions.None,
             };
         }
@@ -243,6 +246,7 @@ internal sealed class SettingsForm : Form
                     Actions.WindowMinimize => UiAction.WindowMin,
                     "Key:Win" => UiAction.WinKey,
                     Actions.Screenshot => UiAction.Screenshot,
+                    Actions.ScreenshotFull => UiAction.ScreenshotFull,
                     _ => UiAction.None,
                 };
             }
@@ -283,6 +287,7 @@ internal sealed class SettingsForm : Form
     private ComboBox _langCombo = null!;
     private CheckBox _enableDualSense = null!;
     private CheckBox _debugLog = null!;
+    private ActionEditor _chordEditor = null!;
     private Button _pauseButton = null!;
 
     public SettingsForm(
@@ -511,6 +516,17 @@ internal sealed class SettingsForm : Form
             _modSwipeEditors.Add((key, editor));
             rowIndex++;
         }
+
+        // Simultaneous chord: L3 + R3 pressed together
+        var chordHeader = new Label { Text = T("组合键（同时按下）", "Chord (pressed together)"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        table.Controls.Add(chordHeader, 0, rowIndex);
+        table.SetColumnSpan(chordHeader, 2);
+        rowIndex++;
+
+        table.Controls.Add(new Label { Text = T("L3 + R3 同时按下", "L3 + R3 pressed together"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
+        _chordEditor = CreateActionEditor();
+        table.Controls.Add(_chordEditor.Panel, 1, rowIndex);
+        rowIndex++;
 
         scroll.Controls.Add(table);
         bindingsPage.Controls.Add(scroll);
@@ -751,6 +767,8 @@ internal sealed class SettingsForm : Form
             editor.SetAction(s.ModifierSwipes.TryGetValue(key, out var act) ? act : Actions.None);
         }
 
+        _chordEditor.SetAction(string.IsNullOrEmpty(s.ChordAction) ? Actions.ScreenshotFull : s.ChordAction);
+
         foreach (var (key, box, label) in _numericFields)
         {
             if (_getters.TryGetValue(label, out var g))
@@ -808,6 +826,8 @@ internal sealed class SettingsForm : Form
         {
             s.ModifierSwipes[key] = Actions.Normalize(editor.GetAction());
         }
+
+        s.ChordAction = Actions.Normalize(_chordEditor.GetAction());
 
         foreach (var (key, box, label) in _numericFields)
         {

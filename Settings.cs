@@ -65,13 +65,14 @@ public static class Actions
     public const string WindowMaximizeToggle = "Window:MaximizeToggle";
     public const string WindowMinimize = "Window:Minimize";
     public const string Screenshot = "Special:Screenshot";
+    public const string ScreenshotFull = "Special:ScreenshotFull";
 
     public static bool IsValid(string? action)
     {
         if (string.IsNullOrWhiteSpace(action)) return false;
         if (action == None) return true;
         if (action == Voice || action == TaskSwitcher || action == Modifier) return true;
-        if (action == Screenshot) return true;
+        if (action == Screenshot || action == ScreenshotFull) return true;
         if (action == WindowMaximizeToggle || action == WindowMinimize) return true;
         if (action == MouseLeft || action == MouseRight || action == MouseMiddle ||
             action == MouseBack || action == MouseForward || action == WheelUp || action == WheelDown) return true;
@@ -139,6 +140,9 @@ public sealed class Settings
     /// keyed by "SwipeUp" / "SwipeDown" / "SwipeLeft" / "SwipeRight".
     /// </summary>
     public Dictionary<string, string> ModifierSwipes { get; set; } = new();
+
+    /// <summary>Action fired when L3 and R3 are pressed at the same time (chord). "None" disables the chord.</summary>
+    public string ChordAction { get; set; } = Actions.ScreenshotFull;
 
     /// <summary>Radial deadzone for both sticks, in normalized units (0..1).</summary>
     public double Deadzone { get; set; } = 0.15;
@@ -351,6 +355,8 @@ public sealed class Settings
                 ModifierCombos[face] = Actions.Normalize(ModifierCombos[face]);
             }
         }
+
+        ChordAction = Actions.Normalize(ChordAction ?? Actions.ScreenshotFull);
 
         TouchSwipes ??= new Dictionary<string, string>();
         var defaultSwipes = DefaultTouchSwipes();

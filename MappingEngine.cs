@@ -49,6 +49,9 @@ internal sealed class MappingEngine
     // Task switcher (hold -> Alt+Tab panel, right stick / face buttons -> arrow keys).
     private bool _switcherActive;
     private BindingRuntime? _switcherOwner;
+    private bool _chordActive;
+    private string? _chordPendingName;
+    private double _chordPendingTime;
     private SwitchDir _swDir = SwitchDir.None;
     private bool _swFired;
     private readonly bool[] _swButtons = new bool[5]; // indexed by (int)SwitchDir
@@ -174,9 +177,30 @@ internal sealed class MappingEngine
             }
         }
 
+        // L3 + R3 chord: when enabled, both stick clicks are held back for a short
+        // window; pressing them together fires ChordAction instead of their own actions.
+        bool chordEnabled = _settings.ChordAction != Actions.None;
+        BindingRuntime? chordA = null;
+        BindingRuntime? chordB = null;
+        if (chordEnabled)
+        {
+            chordA = _bindings.FirstOrDefault(b => b.Name == "LeftThumb");
+            chordB = _bindings.FirstOrDefault(b => b.Name == "RightThumb");
+            if (chordA != null && chordB != null)
+            {
+                HandleChord(chordA, chordB, dtSeconds);
+            }
+        }
+
         // Normal per-button bindings.
         foreach (var rt in _bindings)
         {
+            if (rt == chordA || rt == chordB)
+            {
+                // Managed by HandleChord (WasDown is updated there).
+                continue;
+            }
+
             if (rt == _modifier)
             {
                 rt.WasDown = rt.Down;
@@ -200,6 +224,106 @@ internal sealed class MappingEngine
 
         UpdateCursor(in pad, dtSeconds);
         UpdateScroll(in pad, dtSeconds);
+    }
+
+    private const double ChordWindowSeconds = 0.08;
+
+    /// <summary>
+    /// L3 + R3 chord: delays both stick-click actions briefly so that pressing them
+    /// together fires <see cref="Settings.ChordAction"/>; releasing before the window
+    /// (or holding one alone past it) fires that button's own action instead.
+    /// </summary>
+    private void HandleChord(BindingRuntime a, BindingRuntime b, double dt)
+    {
+        bool aDown = a.Down;
+        bool bDown = b.Down;
+
+        if (_chordActive)
+        {
+            if (!aDown && !bDown)
+            {
+                _chordActive = false;
+                _chordPendingName = null;
+                _chordPendingTime = 0;
+            }
+            a.WasDown = aDown;
+            b.WasDown = bDown;
+            return;
+        }
+
+        if (aDown && bDown)
+        {
+            // Both stick clicks pressed together: fire the chord once, suppress both singles.
+            DebugLog.Write($"chord L3+R3 -> {_settings.ChordAction}");
+            ExecuteAction(_settings.ChordAction);
+            _chordActive = true;
+            _chordPendingName = null;
+            _chordPendingTime = 0;
+            a.WasDown = true;
+            b.WasDown = true;
+            return;
+        }
+
+        if (!aDown && !bDown)
+        {
+            // Releases: a button released before the window fires its own action now.
+            foreach (var rt in new[] { a, b })
+            {
+                if (rt.WasDown)
+                {
+                    if (_chordPendingName == rt.Name)
+                    {
+                        FireSingleTap(rt);
+                    }
+                    if (rt.MouseDownActive)
+                    {
+                        MouseInput.MouseUp(rt.Def.Action);
+                        rt.MouseDownActive = false;
+                    }
+                }
+                rt.WasDown = false;
+            }
+            _chordPendingName = null;
+            _chordPendingTime = 0;
+            return;
+        }
+
+        // Exactly one of the two is down.
+        var single = aDown ? a : b;
+        if (!single.WasDown)
+        {
+            // New press: wait a short window to see if the partner joins in.
+            _chordPendingName = single.Name;
+            _chordPendingTime = 0;
+        }
+        else if (_chordPendingName == single.Name)
+        {
+            _chordPendingTime += dt;
+            if (_chordPendingTime >= ChordWindowSeconds)
+            {
+                // Held alone long enough: fire its own action as a normal press.
+                PressAction(single, single.Def.Action);
+                _chordPendingName = null;
+                _chordPendingTime = 0;
+            }
+        }
+
+        a.WasDown = aDown;
+        b.WasDown = bDown;
+    }
+
+    private void FireSingleTap(BindingRuntime rt)
+    {
+        if (string.IsNullOrEmpty(rt.Def.Action) || rt.Def.Action == Actions.None)
+        {
+            return;
+        }
+        PressAction(rt, rt.Def.Action);
+        if (rt.MouseDownActive)
+        {
+            MouseInput.MouseUp(rt.Def.Action);
+            rt.MouseDownActive = false;
+        }
     }
 
     private void ProcessBinding(BindingRuntime rt, double dt)
@@ -358,6 +482,9 @@ internal sealed class MappingEngine
             case Actions.Screenshot:
                 MouseInput.TapCombo("Win+Shift+S");
                 return;
+            case Actions.ScreenshotFull:
+                MouseInput.TapCombo("Win+PrintScreen");
+                return;
         }
 
         if (action.StartsWith("Key:", StringComparison.Ordinal))
@@ -515,6 +642,9 @@ internal sealed class MappingEngine
         {
             EndTaskSwitcher();
         }
+        _chordActive = false;
+        _chordPendingName = null;
+        _chordPendingTime = 0;
 
         foreach (var rt in _bindings)
         {

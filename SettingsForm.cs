@@ -142,23 +142,53 @@ internal sealed class SettingsForm : Form
                 MaximizeBox = false,
                 ShowInTaskbar = false,
                 Font = Font,
-                ClientSize = new Size(400, 130),
+                AutoScaleMode = AutoScaleMode.Dpi,
+                ClientSize = new Size(480, 170),
             };
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                Padding = new Padding(12),
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
             var hint = new Label
             {
                 Text = T("例如：Win+Left、Win+Ctrl+Left、Ctrl+Shift+T、F5", "e.g. Win+Left, Win+Ctrl+Left, Ctrl+Shift+T, F5"),
                 AutoSize = true,
-                Location = new Point(12, 12),
+                MaximumSize = new Size(456, 0),
+                Margin = new Padding(0, 0, 0, 8),
             };
             var box = new TextBox
             {
                 Text = Combo,
-                Location = new Point(12, 42),
-                Width = 376,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, 0, 8),
             };
-            var okBtn = new Button { Text = T("确定", "OK"), DialogResult = DialogResult.OK, Location = new Point(220, 86), Width = 80 };
-            var cancelBtn = new Button { Text = T("取消", "Cancel"), DialogResult = DialogResult.Cancel, Location = new Point(308, 86), Width = 80 };
-            dlg.Controls.AddRange(new Control[] { hint, box, okBtn, cancelBtn });
+            var btnPanel = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.RightToLeft,
+                Dock = DockStyle.Fill,
+                WrapContents = false,
+                Margin = new Padding(0),
+            };
+            var okBtn = new Button { Text = T("确定", "OK"), DialogResult = DialogResult.OK, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(84, 30), Margin = new Padding(8, 3, 3, 3) };
+            var cancelBtn = new Button { Text = T("取消", "Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(84, 30), Margin = new Padding(3, 3, 3, 3) };
+            btnPanel.Controls.Add(cancelBtn);
+            btnPanel.Controls.Add(okBtn);
+
+            layout.Controls.Add(hint, 0, 0);
+            layout.Controls.Add(box, 0, 1);
+            layout.Controls.Add(btnPanel, 0, 2);
+            dlg.Controls.Add(layout);
             dlg.AcceptButton = okBtn;
             dlg.CancelButton = cancelBtn;
 

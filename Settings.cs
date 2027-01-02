@@ -129,10 +129,16 @@ public sealed class Settings
     public Dictionary<string, string> ModifierCombos { get; set; } = new();
 
     /// <summary>
-    /// Touchpad swipe gestures while the modifier button (L2) is held (DualSense only),
+    /// Touchpad swipe gestures when no modifier is held (DualSense only),
     /// keyed by "SwipeUp" / "SwipeDown" / "SwipeLeft" / "SwipeRight".
     /// </summary>
     public Dictionary<string, string> TouchSwipes { get; set; } = new();
+
+    /// <summary>
+    /// Touchpad swipe gestures while the modifier button (L2) is held (DualSense only),
+    /// keyed by "SwipeUp" / "SwipeDown" / "SwipeLeft" / "SwipeRight".
+    /// </summary>
+    public Dictionary<string, string> ModifierSwipes { get; set; } = new();
 
     /// <summary>Radial deadzone for both sticks, in normalized units (0..1).</summary>
     public double Deadzone { get; set; } = 0.15;
@@ -230,9 +236,17 @@ public sealed class Settings
 
     public static Dictionary<string, string> DefaultTouchSwipes() => new()
     {
+        ["SwipeUp"] = Actions.None,
+        ["SwipeDown"] = Actions.WindowMinimize,      // swipe down -> minimize window
+        ["SwipeLeft"] = Actions.None,
+        ["SwipeRight"] = Actions.None,
+    };
+
+    public static Dictionary<string, string> DefaultModifierSwipes() => new()
+    {
         ["SwipeUp"] = Actions.WindowMaximizeToggle,  // L2 + swipe up -> maximize / restore
-        ["SwipeDown"] = Actions.WindowMinimize,      // L2 + swipe down -> minimize
-        ["SwipeLeft"] = "Key:Alt+F4",                // L2 + swipe left -> close window
+        ["SwipeDown"] = "Key:Alt+F4",                // L2 + swipe down -> close window
+        ["SwipeLeft"] = Actions.None,
         ["SwipeRight"] = Actions.None,
     };
 
@@ -349,6 +363,20 @@ public sealed class Settings
             else
             {
                 TouchSwipes[swipe] = Actions.Normalize(TouchSwipes[swipe]);
+            }
+        }
+
+        ModifierSwipes ??= new Dictionary<string, string>();
+        var defaultModSwipes = DefaultModifierSwipes();
+        foreach (var swipe in new[] { "SwipeUp", "SwipeDown", "SwipeLeft", "SwipeRight" })
+        {
+            if (!ModifierSwipes.ContainsKey(swipe) || ModifierSwipes[swipe] == null)
+            {
+                ModifierSwipes[swipe] = defaultModSwipes[swipe];
+            }
+            else
+            {
+                ModifierSwipes[swipe] = Actions.Normalize(ModifierSwipes[swipe]);
             }
         }
 

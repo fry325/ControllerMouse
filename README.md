@@ -43,13 +43,13 @@ Nothing to install, no .NET or command line needed: it is a self-contained singl
 | Open Start menu | Hold L2 / LT (modifier) + ✕ / A | Win key |
 | Type `@` | Hold L2 / LT (modifier) + ○ / B | Shift+2 |
 | Close tab | Hold L2 / LT (modifier) + △ / Y | Ctrl+F4 |
+| Minimize window | Touchpad swipe down (DualSense, no modifier) | Minimize foreground window |
 | Maximize / restore window | Hold L2 / LT + touchpad swipe up (DualSense) | Maximize / restore foreground window (toggle) |
-| Minimize window | Hold L2 / LT + touchpad swipe down (DualSense) | Minimize foreground window |
-| Close window | Hold L2 / LT + touchpad swipe left (DualSense) | Alt+F4 |
+| Close window | Hold L2 / LT + touchpad swipe down (DualSense) | Alt+F4 |
 | Voice input (speech to text) | Touchpad press (DualSense) | Win+H (toggle Windows voice typing) |
 | Arrow keys | D-Pad up / down / left / right | ↑ / ↓ / ← / → (repeat while held, like holding arrow keys) |
 
-While L2 is held, the normal single-press actions of A/B/X/Y (left click / back / forward / Enter) are suppressed and only the "L2 + face button" combos fire; pressing L2 alone does nothing. L2 + □ and L2 + touchpad swipe right are free slots, configurable in the settings window.
+While L2 is held, the normal single-press actions of A/B/X/Y (left click / back / forward / Enter) are suppressed and only the "L2 + face button" combos fire; pressing L2 alone does nothing. L2 + □, L2 + touchpad swipe left/right, and the remaining unmodified swipe directions are free slots, configurable in the settings window.
 
 **Both controllers can be used at the same time**: the app reads XInput (Xbox) and USB HID (DualSense) simultaneously and merges their inputs (buttons OR'd, stronger stick deflection wins, larger trigger wins) — no switching needed.
 
@@ -61,7 +61,7 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
 - **Graphical settings window**: the controller buttons are fixed rows; per row choose an action type + target (keyboard keys / shortcuts are captured by pressing them), hold action, hold duration, repeat-while-held; changes apply immediately on save
 - Generic remapping: any gamepad button → mouse button (left/right/middle/back/forward), wheel, any keyboard key or shortcut (Ctrl+C, Ctrl+Tab, Alt+F4, Win…)
 - L2 modifier layer: hold L2 + face button = four shortcut slots
-- DualSense touchpad swipe gestures (while L2 is held) — fully configurable
+- DualSense touchpad gestures: swipe down (no modifier) = minimize; hold L2 + swipe up = maximize/restore, swipe down = close window (all configurable)
 - Stick processing: radial deadzone + adjustable response curve + fractional movement accumulation
 - Trigger buttons with hysteresis (separate press/release thresholds) — no jitter clicks
 - Wheel sent as fractional deltas so modern apps scroll smoothly
@@ -149,9 +149,15 @@ While L2 is held, the normal single-press actions of A/B/X/Y (left click / back 
     "Y": "Key:Ctrl+F4"
   },
   "TouchSwipes": {
-    "SwipeUp": "Window:MaximizeToggle",
+    "SwipeUp": "None",
     "SwipeDown": "Window:Minimize",
-    "SwipeLeft": "Key:Alt+F4",
+    "SwipeLeft": "None",
+    "SwipeRight": "None"
+  },
+  "ModifierSwipes": {
+    "SwipeUp": "Window:MaximizeToggle",
+    "SwipeDown": "Key:Alt+F4",
+    "SwipeLeft": "None",
     "SwipeRight": "None"
   },
   "Deadzone": 0.15,

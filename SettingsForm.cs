@@ -275,6 +275,7 @@ internal sealed class SettingsForm : Form
     private readonly List<BindingRow> _rows = new();
     private readonly List<(string Face, ActionEditor Editor)> _comboEditors = new();
     private readonly List<(string Key, ActionEditor Editor)> _swipeEditors = new();
+    private readonly List<(string Key, ActionEditor Editor)> _modSwipeEditors = new();
     private readonly Dictionary<string, Func<Settings, double>> _getters = new();
     private readonly Dictionary<string, Action<Settings, double>> _setters = new();
     private readonly List<(string Key, NumericUpDown Box, string Label)> _numericFields = new();
@@ -377,6 +378,7 @@ internal sealed class SettingsForm : Form
         _rows.Clear();
         _comboEditors.Clear();
         _swipeEditors.Clear();
+        _modSwipeEditors.Clear();
         _getters.Clear();
         _setters.Clear();
         _numericFields.Clear();
@@ -466,18 +468,18 @@ internal sealed class SettingsForm : Form
             rowIndex++;
         }
 
-        // Touchpad swipe gestures (DualSense only, fired while the modifier is held)
-        var swipeHeader = new Label { Text = T("L2 手势（DualSense 触摸板滑动，需按住 L2 修饰键）", "L2 gestures (DualSense touchpad swipes, while modifier is held)"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        // Touchpad swipe gestures without modifier (DualSense only)
+        var swipeHeader = new Label { Text = T("触摸板手势（DualSense 滑动，不需按修饰键）", "Touchpad gestures (DualSense swipe, no modifier)"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
         table.Controls.Add(swipeHeader, 0, rowIndex);
         table.SetColumnSpan(swipeHeader, 2);
         rowIndex++;
 
         var swipeNames = new (string Key, string Label)[]
         {
-            ("SwipeUp", T("L2 + 触摸板上滑", "L2 + touchpad swipe up")),
-            ("SwipeDown", T("L2 + 触摸板下滑", "L2 + touchpad swipe down")),
-            ("SwipeLeft", T("L2 + 触摸板左滑", "L2 + touchpad swipe left")),
-            ("SwipeRight", T("L2 + 触摸板右滑", "L2 + touchpad swipe right")),
+            ("SwipeUp", T("触摸板上滑", "Touchpad swipe up")),
+            ("SwipeDown", T("触摸板下滑", "Touchpad swipe down")),
+            ("SwipeLeft", T("触摸板左滑", "Touchpad swipe left")),
+            ("SwipeRight", T("触摸板右滑", "Touchpad swipe right")),
         };
         foreach (var (key, lab) in swipeNames)
         {
@@ -485,6 +487,28 @@ internal sealed class SettingsForm : Form
             var editor = CreateActionEditor();
             table.Controls.Add(editor.Panel, 1, rowIndex);
             _swipeEditors.Add((key, editor));
+            rowIndex++;
+        }
+
+        // Touchpad swipe gestures while L2 (modifier) is held (DualSense only)
+        var modSwipeHeader = new Label { Text = T("L2 手势（按住 L2 + 触摸板滑动）", "L2 gestures (hold L2 + touchpad swipe)"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 16, 3, 6) };
+        table.Controls.Add(modSwipeHeader, 0, rowIndex);
+        table.SetColumnSpan(modSwipeHeader, 2);
+        rowIndex++;
+
+        var modSwipeNames = new (string Key, string Label)[]
+        {
+            ("SwipeUp", T("L2 + 触摸板上滑", "L2 + touchpad swipe up")),
+            ("SwipeDown", T("L2 + 触摸板下滑", "L2 + touchpad swipe down")),
+            ("SwipeLeft", T("L2 + 触摸板左滑", "L2 + touchpad swipe left")),
+            ("SwipeRight", T("L2 + 触摸板右滑", "L2 + touchpad swipe right")),
+        };
+        foreach (var (key, lab) in modSwipeNames)
+        {
+            table.Controls.Add(new Label { Text = lab, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, rowIndex);
+            var editor = CreateActionEditor();
+            table.Controls.Add(editor.Panel, 1, rowIndex);
+            _modSwipeEditors.Add((key, editor));
             rowIndex++;
         }
 
@@ -722,6 +746,11 @@ internal sealed class SettingsForm : Form
             editor.SetAction(s.TouchSwipes.TryGetValue(key, out var act) ? act : Actions.None);
         }
 
+        foreach (var (key, editor) in _modSwipeEditors)
+        {
+            editor.SetAction(s.ModifierSwipes.TryGetValue(key, out var act) ? act : Actions.None);
+        }
+
         foreach (var (key, box, label) in _numericFields)
         {
             if (_getters.TryGetValue(label, out var g))
@@ -772,6 +801,12 @@ internal sealed class SettingsForm : Form
         foreach (var (key, editor) in _swipeEditors)
         {
             s.TouchSwipes[key] = Actions.Normalize(editor.GetAction());
+        }
+
+        s.ModifierSwipes = new Dictionary<string, string>();
+        foreach (var (key, editor) in _modSwipeEditors)
+        {
+            s.ModifierSwipes[key] = Actions.Normalize(editor.GetAction());
         }
 
         foreach (var (key, box, label) in _numericFields)

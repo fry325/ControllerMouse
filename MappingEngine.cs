@@ -275,8 +275,8 @@ internal sealed class MappingEngine
 
     /// <summary>
     /// Called from the poller when the DualSense touchpad recognised a swipe
-    /// ("Up" / "Down" / "Left" / "Right"). Fires the configured action while the
-    /// modifier input (L2) is held.
+    /// ("Up" / "Down" / "Left" / "Right"). Uses <see cref="Settings.ModifierSwipes"/>
+    /// while the modifier input (L2) is held, otherwise <see cref="Settings.TouchSwipes"/>.
     /// </summary>
     public void OnTouchSwipe(string direction)
     {
@@ -286,14 +286,12 @@ internal sealed class MappingEngine
             {
                 return;
             }
-            if (_modifier == null || !_modifier.Down)
-            {
-                return;
-            }
+            bool modifierDown = _modifier != null && _modifier.Down;
+            var map = modifierDown ? _settings.ModifierSwipes : _settings.TouchSwipes;
             string key = "Swipe" + direction;
-            if (_settings.TouchSwipes.TryGetValue(key, out var action) && !string.IsNullOrEmpty(action) && action != Actions.None)
+            if (map.TryGetValue(key, out var action) && !string.IsNullOrEmpty(action) && action != Actions.None)
             {
-                DebugLog.Write($"touch swipe {direction} -> {action}");
+                DebugLog.Write($"touch swipe {key} (modifier={modifierDown}) -> {action}");
                 ExecuteAction(action);
             }
         }

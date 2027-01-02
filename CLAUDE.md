@@ -64,7 +64,7 @@ dotnet publish -c Release -r win-x64 --self-contained true \
   update both READMEs.
 - Docs: `README.md` (English, default) and `README.zh-CN.md` (Chinese) — keep the mapping tables,
   settings window description, JSON sample and action-string table in sync when behavior changes.
-- Current default layout (v1.2.0-dev): A/Cross=left click, B/Circle=mouse back, X/Square=mouse
+- Current default layout (v1.2.0): A/Cross=left click, B/Circle=mouse back, X/Square=mouse
   forward, Y/Triangle=right click, RT/R2=Enter, L1 tap=Alt+Tab / hold(500ms)=task switcher,
   R1=Ctrl+Tab, L2=modifier (L2+Cross=Win, L2+Circle=Shift+2, L2+Square=region screenshot,
   L2+Triangle=Ctrl+F4), L3=Ctrl+C, R3=Ctrl+V, Create=Esc, Options=Backspace(repeat), D-Pad arrows
